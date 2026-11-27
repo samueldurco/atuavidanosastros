@@ -100,11 +100,50 @@
 	let mobileOpen = $state(false);
 	let active = $state<string | null>(null);
 	let ready = $state(false);
+	let compactHeader = $state(false);
+	const isBookshop = $derived(/^\/loja\/livraria\/?$/.test(page.url.pathname));
+	let headerSlot: HTMLDivElement;
 	let header: HTMLElement;
 	let menuButton: HTMLButtonElement;
 	let lastTrigger: HTMLButtonElement | null = null;
 	onMount(() => {
 		ready = true;
+	});
+	$effect(() => {
+		if (!isBookshop) return;
+
+		let previousScroll = Math.max(0, window.scrollY);
+		let directionStart = previousScroll;
+		let scrollingUp = false;
+
+		function onScroll() {
+			const scroll = Math.max(0, window.scrollY);
+			if (scroll === previousScroll) return;
+
+			const movingUp = scroll < previousScroll;
+			if (movingUp !== scrollingUp) {
+				scrollingUp = movingUp;
+				directionStart = previousScroll;
+			}
+			previousScroll = scroll;
+
+			const interacting =
+				mobileOpen || active !== null || header.querySelector(':focus-visible') !== null;
+			const revealAfter = Math.max(240, window.innerHeight / 3);
+			if (scroll === 0 || (scroll <= headerSlot.offsetHeight && !interacting)) {
+				compactHeader = false;
+			} else if (movingUp && directionStart >= revealAfter && directionStart - scroll >= 16) {
+				compactHeader = true;
+			} else if (!movingUp && scroll - directionStart >= 16 && !interacting) {
+				compactHeader = false;
+			}
+		}
+
+		window.addEventListener('scroll', onScroll, { passive: true });
+		return () => {
+			window.removeEventListener('scroll', onScroll);
+			compactHeader = false;
+		};
 	});
 	function dismiss() {
 		active = null;
@@ -126,92 +165,129 @@
 </script>
 
 <svelte:window onkeydown={onKey} onclick={outside} />
-<header bind:this={header} class="site-header approved-header" data-stitch="SH-01">
-	<div class="approved-header-inner">
-		<a href="/" class="brand" aria-label="A Tua Vida nos Astros — início" onclick={dismiss}
-			><BrandLogo compact /></a
-		>
-		<button
-			bind:this={menuButton}
-			class="mobile-menu"
-			disabled={!ready}
-			aria-expanded={mobileOpen}
-			aria-controls="approved-navigation"
-			aria-label={mobileOpen ? 'Fechar menu' : 'Menu'}
-			onclick={() => {
-				mobileOpen = !mobileOpen;
-				if (!mobileOpen) active = null;
-			}}
-			>{mobileOpen ? 'Fechar' : 'Menu'}
-			<span aria-hidden="true">{mobileOpen ? '×' : '☰'}</span></button
-		>
-		<nav id="approved-navigation" class:mobile-open={mobileOpen} aria-label="Navegação principal">
-			{#each menus as menu (menu.id)}
-				<div class="nav-section">
-					<button
-						class="nav-trigger"
-						disabled={!ready}
-						aria-expanded={active === menu.id}
-						aria-controls={`nav-${menu.id}`}
-						onclick={(event) => {
-							lastTrigger = event.currentTarget;
-							active = active === menu.id ? null : menu.id;
-						}}>{menu.label}<span aria-hidden="true">⌄</span></button
-					>
-					{#if active === menu.id}
-						<div
-							class="nav-panel"
-							class:explore-panel={menu.id === 'explorar'}
-							id={`nav-${menu.id}`}
-						>
-							<div class="nav-panel-heading">
-								<span>{menu.label}</span><a href={menu.href} onclick={dismiss}
-									>Ver tudo <span aria-hidden="true">↗</span></a
-								>
-							</div>
-							{#if menu.id === 'explorar'}
-								<ExploreMenu onNavigate={dismiss} />
-							{:else}
-								<div class="nav-panel-grid">
-									{#each menu.links as link (link.href)}
-										<a
-											href={link.href}
-											class="nav-item"
-											onclick={dismiss}
-											aria-current={page.url.pathname + page.url.search === link.href
-												? 'page'
-												: undefined}
-										>
-											<svg
-												viewBox="0 0 48 48"
-												fill="none"
-												stroke="currentColor"
-												stroke-width="1.65"
-												stroke-linecap="round"
-												stroke-linejoin="round"
-												aria-hidden="true"><use href={link.iconHref} /></svg
-											>
-											<span>
-												<strong>{link.label}</strong>
-												{#if link.description}<small>{link.description}</small>{/if}
-											</span>
-										</a>
-									{/each}
-								</div>
-							{/if}
-						</div>
-					{/if}
-				</div>
-			{/each}
-			<a class="account-link" href={page.data.user ? '/dashboard' : '/entrar'} onclick={dismiss}
-				>Minha área <span aria-hidden="true">↗</span></a
+<div bind:this={headerSlot} class="header-slot" class:bookshop-header={isBookshop}>
+	<header
+		bind:this={header}
+		class="site-header approved-header"
+		class:compact-scroll={compactHeader}
+		data-stitch="SH-01"
+	>
+		<div class="approved-header-inner">
+			<a href="/" class="brand" aria-label="A Tua Vida nos Astros — início" onclick={dismiss}
+				><BrandLogo compact /></a
 			>
-			{#if page.data.user}<SignOutButton />{/if}
-		</nav>
-	</div>
-</header>
+			<button
+				bind:this={menuButton}
+				class="mobile-menu"
+				disabled={!ready}
+				aria-expanded={mobileOpen}
+				aria-controls="approved-navigation"
+				aria-label={mobileOpen ? 'Fechar menu' : 'Menu'}
+				onclick={() => {
+					mobileOpen = !mobileOpen;
+					if (!mobileOpen) active = null;
+				}}
+				>{mobileOpen ? 'Fechar' : 'Menu'}
+				<span aria-hidden="true">{mobileOpen ? '×' : '☰'}</span></button
+			>
+			<nav id="approved-navigation" class:mobile-open={mobileOpen} aria-label="Navegação principal">
+				{#each menus as menu (menu.id)}
+					<div class="nav-section">
+						<button
+							class="nav-trigger"
+							disabled={!ready}
+							aria-expanded={active === menu.id}
+							aria-controls={`nav-${menu.id}`}
+							onclick={(event) => {
+								lastTrigger = event.currentTarget;
+								active = active === menu.id ? null : menu.id;
+							}}>{menu.label}<span aria-hidden="true">⌄</span></button
+						>
+						{#if active === menu.id}
+							<div
+								class="nav-panel"
+								class:explore-panel={menu.id === 'explorar'}
+								id={`nav-${menu.id}`}
+							>
+								<div class="nav-panel-heading">
+									<span>{menu.label}</span><a href={menu.href} onclick={dismiss}
+										>Ver tudo <span aria-hidden="true">↗</span></a
+									>
+								</div>
+								{#if menu.id === 'explorar'}
+									<ExploreMenu onNavigate={dismiss} />
+								{:else}
+									<div class="nav-panel-grid">
+										{#each menu.links as link (link.href)}
+											<a
+												href={link.href}
+												class="nav-item"
+												onclick={dismiss}
+												aria-current={page.url.pathname + page.url.search === link.href
+													? 'page'
+													: undefined}
+											>
+												<svg
+													viewBox="0 0 48 48"
+													fill="none"
+													stroke="currentColor"
+													stroke-width="1.65"
+													stroke-linecap="round"
+													stroke-linejoin="round"
+													aria-hidden="true"><use href={link.iconHref} /></svg
+												>
+												<span>
+													<strong>{link.label}</strong>
+													{#if link.description}<small>{link.description}</small>{/if}
+												</span>
+											</a>
+										{/each}
+									</div>
+								{/if}
+							</div>
+						{/if}
+					</div>
+				{/each}
+				<a class="account-link" href={page.data.user ? '/dashboard' : '/entrar'} onclick={dismiss}
+					>{isBookshop && !page.data.user ? 'Entre ou cadastre-se' : 'Minha área'}
+					<span aria-hidden="true">↗</span></a
+				>
+				{#if page.data.user}<SignOutButton />{/if}
+			</nav>
+		</div>
+	</header>
+</div>
 
 <style>
+	.header-slot:not(.bookshop-header) {
+		display: contents;
+	}
+	.bookshop-header {
+		--expanded-header-row: 92px;
+		--compact-header-row: 60px;
+		min-height: calc(var(--expanded-header-row) + 1px);
+	}
+	.bookshop-header .approved-header-inner {
+		min-height: var(--expanded-header-row);
+	}
+	.bookshop-header .compact-scroll {
+		position: fixed;
+		inset: 0 0 auto;
+		box-shadow: 0 6px 18px #06222b29;
+	}
+	.bookshop-header .compact-scroll .approved-header-inner {
+		min-height: var(--compact-header-row);
+	}
+	@media (max-width: 1120px) {
+		.bookshop-header {
+			--expanded-header-row: 82px;
+		}
+	}
+	@media (max-width: 960px) {
+		.bookshop-header {
+			--expanded-header-row: 78px;
+		}
+	}
 	.approved-header {
 		container: approved-header / inline-size;
 		position: relative;
@@ -337,6 +413,17 @@
 		line-height: 1.4;
 		color: #52626a;
 	}
+	@container approved-header (min-width: 1121px) {
+		.bookshop-header :is(.nav-trigger, .account-link, .nav-panel-heading a, .nav-item strong) {
+			font-size: 14px;
+		}
+		.bookshop-header .nav-item small {
+			font-size: 13px;
+		}
+		.bookshop-header :is(.nav-trigger, .account-link) > span {
+			font-size: 16px;
+		}
+	}
 	.mobile-menu {
 		display: none;
 	}
@@ -381,6 +468,9 @@
 		}
 		#approved-navigation.mobile-open {
 			display: block;
+		}
+		.compact-scroll #approved-navigation {
+			max-height: calc(100dvh - var(--compact-header-row) - 1px);
 		}
 		.nav-trigger {
 			width: 100%;
