@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { SvelteMap, SvelteURLSearchParams } from 'svelte/reactivity';
 	import {
 		clearRecentViews,
 		physicalRecentPrefix,
@@ -62,7 +63,7 @@
 			const active = new AbortController();
 			request = active;
 			try {
-				const query = new URLSearchParams({ area: scopeKey });
+				const query = new SvelteURLSearchParams({ area: scopeKey });
 				for (const view of views) {
 					if (view.scope === 'physical' && view.path.startsWith(physicalRecentPrefix)) {
 						query.append('peca', view.path.slice(physicalRecentPrefix.length));
@@ -74,7 +75,7 @@
 				if (!response.ok) return;
 				const catalog: RecentCatalogItem[] = await response.json();
 				if (active.signal.aborted) return;
-				const byPath = new Map(catalog.map((item) => [item.path, item]));
+				const byPath = new SvelteMap(catalog.map((item) => [item.path, item]));
 				const physical = views.filter(
 					({ scope, path }) =>
 						scope === 'physical' && byPath.get(path)?.scope === scope && !excluded.has(path)

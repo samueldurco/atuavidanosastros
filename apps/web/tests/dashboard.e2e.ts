@@ -70,7 +70,9 @@ test('Minha área gives precedence to saved and acquired readings', async ({ pag
 	await expect(acquired.getByRole('heading', { name: 'Mapa Astral Completo' })).toBeVisible();
 
 	await page.goto('/dashboard/_spec?state=new#minhas-leituras');
-	await expect(readingList.getByRole('heading', { name: 'Leituras salvas', exact: true })).toBeVisible();
+	await expect(
+		readingList.getByRole('heading', { name: 'Leituras salvas', exact: true })
+	).toBeVisible();
 	await expect(acquired).toHaveCount(0);
 });
 

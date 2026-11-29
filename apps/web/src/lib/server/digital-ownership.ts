@@ -19,9 +19,17 @@ export async function readOwnedDigitalIds(client: App.Locals['supabase'], owner?
 		);
 		if (error || !data) return [];
 		const now = Date.now();
-		return [...new Set(data.filter(({ starts_at, ends_at }) =>
-			(!starts_at || Date.parse(starts_at) <= now) && (!ends_at || Date.parse(ends_at) > now)
-		).map(({ product_id }) => product_id as string))];
+		return [
+			...new Set(
+				data
+					.filter(
+						({ starts_at, ends_at }) =>
+							(!starts_at || Date.parse(starts_at) <= now) &&
+							(!ends_at || Date.parse(ends_at) > now)
+					)
+					.map(({ product_id }) => product_id as string)
+			)
+		];
 	} catch {
 		return [];
 	}

@@ -11,7 +11,9 @@
 {#if sample && product}
 	<div class="document-scene">
 		<div class="sheet">
-			<p class="document-brand"><span>ATVNA</span><span>{planned ? 'Formato PDF previsto' : 'Exemplo em PDF'}</span></p>
+			<p class="document-brand">
+				<span>ATVNA</span><span>{planned ? 'Formato PDF previsto' : 'Exemplo em PDF'}</span>
+			</p>
 			<div class="art" aria-hidden="true"><MvpProductArt {productId} /></div>
 			<p class="document-title">{product.name}</p>
 			<p class="document-chapter">{sample.sections[0].title}</p>
@@ -36,7 +38,9 @@
 		padding: 1rem 1.15rem;
 		background: #fff9ec;
 		border: 1px solid #a89e84;
-		box-shadow: .4rem .45rem 0 #decfae, .65rem .75rem 1rem #19394826;
+		box-shadow:
+			0.4rem 0.45rem 0 #decfae,
+			0.65rem 0.75rem 1rem #19394826;
 	}
 	.sheet p {
 		margin: 0;
@@ -44,16 +48,19 @@
 	.document-brand {
 		display: flex;
 		justify-content: space-between;
-		gap: .65rem;
-		padding-bottom: .55rem;
+		gap: 0.65rem;
+		padding-bottom: 0.55rem;
 		border-bottom: 1px solid #b8ad95;
-		font: 600 .69rem/1.35 Onest, Arial, sans-serif;
+		font:
+			600 0.69rem/1.35 Onest,
+			Arial,
+			sans-serif;
 		color: #4b605e;
 	}
 	.art {
 		width: 6rem;
 		height: 5.4rem;
-		margin: .7rem auto .5rem;
+		margin: 0.7rem auto 0.5rem;
 	}
 	.art :global(img),
 	.art :global(svg) {
@@ -62,19 +69,31 @@
 		object-fit: contain;
 	}
 	.sheet .document-title {
-		font: 500 1.4rem/1.15 Newsreader, Georgia, serif;
-		margin-bottom: .6rem;
+		font:
+			500 1.4rem/1.15 Newsreader,
+			Georgia,
+			serif;
+		margin-bottom: 0.6rem;
 	}
 	.document-chapter {
-		font: 600 .8rem/1.35 Onest, Arial, sans-serif;
+		font:
+			600 0.8rem/1.35 Onest,
+			Arial,
+			sans-serif;
 		color: #625233;
 	}
 	.sheet .document-excerpt {
-		margin-block: .25rem .8rem;
-		font: 400 .8rem/1.55 Onest, Arial, sans-serif;
+		margin-block: 0.25rem 0.8rem;
+		font:
+			400 0.8rem/1.55 Onest,
+			Arial,
+			sans-serif;
 	}
 	.document-note {
-		font: 400 .72rem/1.4 Onest, Arial, sans-serif;
+		font:
+			400 0.72rem/1.4 Onest,
+			Arial,
+			sans-serif;
 		color: #4b605e;
 	}
 </style>

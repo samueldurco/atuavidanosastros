@@ -125,10 +125,17 @@
 	const purchased = $derived(data.ownedDigitalIds.includes(data.product.id));
 	const plannedFormats = $derived(data.product.state !== 'ACTIVE' && !purchased);
 	const sample = $derived(readingSample(data.product.id));
-	const similar = $derived(customerOffers.filter((product) =>
-		product.universe === data.product.universe && product.id !== data.product.id &&
-		product.state !== 'PAUSED' && !data.ownedDigitalIds.includes(product.id)
-	).slice(0, 3));
+	const similar = $derived(
+		customerOffers
+			.filter(
+				(product) =>
+					product.universe === data.product.universe &&
+					product.id !== data.product.id &&
+					product.state !== 'PAUSED' &&
+					!data.ownedDigitalIds.includes(product.id)
+			)
+			.slice(0, 3)
+	);
 	$effect(() => {
 		trackRecentView('digital', data.product.href);
 	});
@@ -170,20 +177,32 @@
 					<div class="product-offer-actions">
 						<a
 							class="button product-primary"
-							href={purchased ? '/dashboard#minhas-leituras' : data.launch ? `/testar-lancamentos/${data.product.id}` : '#disponibilidade'}
-							>{purchased ? 'Abrir Minha área' : data.launch ? 'Testar gratuitamente' : 'Ver disponibilidade'}
+							href={purchased
+								? '/dashboard#minhas-leituras'
+								: data.launch
+									? `/testar-lancamentos/${data.product.id}`
+									: '#disponibilidade'}
+							>{purchased
+								? 'Abrir Minha área'
+								: data.launch
+									? 'Testar gratuitamente'
+									: 'Ver disponibilidade'}
 							<span aria-hidden="true">↗</span></a
 						><a class="text-link" href="#amostra">Ver uma amostra</a>
 					</div>
 				</div>
 				<div class="product-offer-art" class:has-sample={Boolean(sample)}>
 					{#key data.product.id}
-						<DigitalMediaGallery label={`Galeria de ${data.product.name}`} slides={[
-							{ title: 'Capa da leitura', content: cover },
-							...(sample ? [{ title: 'Amostra da leitura na tela', content: webSample }] : []),
-							...(sample && data.product.delivery.includes('pdf')
-								? [{ title: 'Demonstração do formato PDF', content: pdfSample }] : [])
-						]} />
+						<DigitalMediaGallery
+							label={`Galeria de ${data.product.name}`}
+							slides={[
+								{ title: 'Capa da leitura', content: cover },
+								...(sample ? [{ title: 'Amostra da leitura na tela', content: webSample }] : []),
+								...(sample && data.product.delivery.includes('pdf')
+									? [{ title: 'Demonstração do formato PDF', content: pdfSample }]
+									: [])
+							]}
+						/>
 					{/key}
 				</div>
 			</div>
@@ -327,7 +346,10 @@
 				<h2 id="related-readings-title">Outras leituras sobre o tema</h2>
 				<ul>
 					{#each similar as offer (offer.id)}
-						<li><a href={offer.href}>{offer.name}</a><p>{offer.summary}</p></li>
+						<li>
+							<a href={offer.href}>{offer.name}</a>
+							<p>{offer.summary}</p>
+						</li>
 					{/each}
 				</ul>
 			</section>
@@ -351,7 +373,7 @@
 		place-items: center;
 		min-height: var(--digital-scene-height);
 		background: var(--product-tint);
-		padding: clamp(.75rem, 2vw, 1.4rem);
+		padding: clamp(0.75rem, 2vw, 1.4rem);
 	}
 	.cover-sample :global(.compact-sample) {
 		width: min(100%, 32rem);
@@ -369,11 +391,14 @@
 	}
 	.related-readings a {
 		display: inline-block;
-		padding-block: .35rem;
-		font: 500 1.3rem/1.3 Newsreader, Georgia, serif;
+		padding-block: 0.35rem;
+		font:
+			500 1.3rem/1.3 Newsreader,
+			Georgia,
+			serif;
 	}
 	.related-readings p {
-		margin: .4rem 0 0;
+		margin: 0.4rem 0 0;
 	}
 	.product-section-nav {
 		display: flex;

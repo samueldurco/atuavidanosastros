@@ -12,7 +12,11 @@
 	import DashboardContinuity from '$lib/components/DashboardContinuity.svelte';
 	import SavedReadingItem from '$lib/components/SavedReadingItem.svelte';
 
-	let { data, ownedDigitalIds = [], next }: {
+	let {
+		data,
+		ownedDigitalIds = [],
+		next
+	}: {
 		data: DashboardData;
 		ownedDigitalIds?: string[];
 		next?: Snippet;
@@ -77,7 +81,11 @@
 				</div>
 				{#if data.items.length}<div class="recent-list">
 						{#each data.items as item (item.id)}
-							<SavedReadingItem title={item.title} date={item.created_at} href={`/biblioteca/${item.id}`} />
+							<SavedReadingItem
+								title={item.title}
+								date={item.created_at}
+								href={`/biblioteca/${item.id}`}
+							/>
 						{/each}
 					</div>
 				{:else if !data.libraryError}<StatePanel

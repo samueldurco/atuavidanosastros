@@ -9,7 +9,9 @@
 	<div class="reader-scene chart-scene">
 		<div class="device">
 			<p class="device-title">Minha área · Demonstração</p>
-			<div class="saved-example"><SavedReadingItem title="Mapa Astral Completo" status="Na Biblioteca" /></div>
+			<div class="saved-example">
+				<SavedReadingItem title="Mapa Astral Completo" status="Na Biblioteca" />
+			</div>
 			<ReadingSamplePreview productId="birth-chart" compact />
 		</div>
 	</div>
@@ -46,7 +48,7 @@
 		display: grid;
 		place-items: center;
 		background-blend-mode: multiply;
-		padding-inline: .75rem;
+		padding-inline: 0.75rem;
 	}
 	.chart-scene {
 		background: #dce6df url('/brand/mvp/assets/papel-fino.webp') center/480px;
@@ -58,41 +60,55 @@
 	}
 	.device {
 		width: min(100%, 16rem);
-		border: .45rem solid #183746;
+		border: 0.45rem solid #183746;
 		border-radius: 1.45rem;
 		background: #183746;
 		overflow: hidden;
-		box-shadow: .3rem .5rem 1.3rem #173e4a35;
+		box-shadow: 0.3rem 0.5rem 1.3rem #173e4a35;
 	}
 	.device :global(.compact-sample) {
-		padding: .32rem;
+		padding: 0.32rem;
 		min-height: auto;
 	}
 	.device-title {
 		margin: 0;
-		padding: .55rem .65rem;
+		padding: 0.55rem 0.65rem;
 		color: #fffbef;
-		font: 500 .7rem/1.4 Onest, Arial, sans-serif;
+		font:
+			500 0.7rem/1.4 Onest,
+			Arial,
+			sans-serif;
 	}
 	.saved-example {
-		padding-inline: .55rem;
+		padding-inline: 0.55rem;
 		background: #fffbef;
 	}
 	.saved-example :global(.saved-item) {
-		padding-block: .35rem;
+		padding-block: 0.35rem;
 		flex-wrap: nowrap;
-		gap: .5rem;
+		gap: 0.5rem;
 	}
-	.saved-example :global(.copy) { min-width: 0; }
-	.saved-example :global(h3) { font-size: 1rem; }
-	.saved-example :global(.paper-mark) { width: 1.8rem; height: 2rem; flex-basis: 1.8rem; }
-	.saved-example :global(.paper-mark img) { width: 1.45rem; height: auto; }
+	.saved-example :global(.copy) {
+		min-width: 0;
+	}
+	.saved-example :global(h3) {
+		font-size: 1rem;
+	}
+	.saved-example :global(.paper-mark) {
+		width: 1.8rem;
+		height: 2rem;
+		flex-basis: 1.8rem;
+	}
+	.saved-example :global(.paper-mark img) {
+		width: 1.45rem;
+		height: auto;
+	}
 	.device :global(.chart-preview) {
 		grid-template-columns: 1fr;
 	}
 	.device :global(.chart-preview img) {
 		width: 8rem;
-		margin: .1rem auto;
+		margin: 0.1rem auto;
 	}
 	.device :global(.chart-preview > div) {
 		display: none;

@@ -146,9 +146,16 @@
 		</section>
 		<nav class="departments" aria-label="Temas das leituras">
 			<a href={filterHref('tema', '')} aria-current={!selected ? 'page' : undefined}
-				><svg class="all-mark" viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="/brand/navigation/icons.svg#leituras-avulsas" /></svg><span
-					>Todos os temas<small>{allProducts.length} leituras</small></span
-				></a
+				><svg
+					class="all-mark"
+					viewBox="0 0 48 48"
+					width="46"
+					height="46"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.5"
+					aria-hidden="true"><use href="/brand/navigation/icons.svg#leituras-avulsas" /></svg
+				><span>Todos os temas<small>{allProducts.length} leituras</small></span></a
 			>
 			{#each data.groups as group (group.slug)}
 				<a
@@ -239,7 +246,10 @@
 					<div class="sample-help">
 						<span aria-hidden="true">✦</span>
 						<h4>Quer ver como é?</h4>
-						<p>Abra a amostra de uma leitura para conhecer seu conteúdo. Na ficha, veja a disponibilidade e os formatos de entrega.</p>
+						<p>
+							Abra a amostra de uma leitura para conhecer seu conteúdo. Na ficha, veja a
+							disponibilidade e os formatos de entrega.
+						</p>
 					</div>
 					<button
 						class="apply-filters"
@@ -288,11 +298,17 @@
 		</section>
 		{#if suggested.length}
 			<section class="curated" aria-labelledby="digital-curated">
-				<h2 id="digital-curated">{selected ? 'Leituras em destaque neste tema' : 'Leituras em destaque'}</h2>
+				<h2 id="digital-curated">
+					{selected ? 'Leituras em destaque neste tema' : 'Leituras em destaque'}
+				</h2>
 				<div class="catalog-grid">
 					{#each suggested as product (product.id)}
-						<CatalogProductCard compact {product} universe={product.universeTitle}
-							trialAccess={Boolean(data.trialAccess)} />
+						<CatalogProductCard
+							compact
+							{product}
+							universe={product.universeTitle}
+							trialAccess={Boolean(data.trialAccess)}
+						/>
 					{/each}
 				</div>
 			</section>
@@ -309,7 +325,10 @@
 		</section>
 		<section class="delivery-service" aria-labelledby="digital-service-title">
 			<h2 id="digital-service-title">Acesse suas leituras salvas</h2>
-			<p>Os resultados que você salvar na Biblioteca ficam disponíveis na Minha área. A ficha de cada leitura informa seus formatos de entrega.</p>
+			<p>
+				Os resultados que você salvar na Biblioteca ficam disponíveis na Minha área. A ficha de cada
+				leitura informa seus formatos de entrega.
+			</p>
 			<a href="/dashboard">Abrir Minha área <span aria-hidden="true">↗</span></a>
 		</section>
 	</div>
@@ -494,7 +513,8 @@
 	.all-mark {
 		flex-shrink: 0;
 	}
-	.curated, .delivery-service {
+	.curated,
+	.delivery-service {
 		margin-block: clamp(2rem, 5vw, 4rem);
 	}
 	.curated .catalog-grid {
@@ -503,7 +523,10 @@
 	.delivery-service {
 		border-top: 1px solid #b8beb1;
 		padding-top: 1.25rem;
-		font: 400 1rem/1.6 Onest, Arial, sans-serif;
+		font:
+			400 1rem/1.6 Onest,
+			Arial,
+			sans-serif;
 	}
 	.delivery-service p {
 		max-width: 45rem;

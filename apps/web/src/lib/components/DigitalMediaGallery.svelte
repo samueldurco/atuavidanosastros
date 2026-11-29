@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
-	let { label, slides }: { label: string; slides: { title: string; content: Snippet }[] } = $props();
+	let { label, slides }: { label: string; slides: { title: string; content: Snippet }[] } =
+		$props();
 	let index = $state(0);
 	let ready = $state(false);
 	let touch: { x: number; y: number } | undefined;
@@ -64,15 +65,43 @@
 			{/key}
 		</div>
 		<div class="controls">
-			<button type="button" disabled={!ready} onclick={() => step(-1)} onkeydown={navigate} aria-label="Imagem anterior">
-				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+			<button
+				type="button"
+				disabled={!ready}
+				onclick={() => step(-1)}
+				onkeydown={navigate}
+				aria-label="Imagem anterior"
+			>
+				<svg
+					width="22"
+					height="22"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.5"
+					aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg
+				>
 			</button>
 			<p aria-live="polite" aria-atomic="true">
 				<strong id={titleId}>{slides[active].title}</strong>
 				<span>{active + 1} de {slides.length}</span>
 			</p>
-			<button type="button" disabled={!ready} onclick={() => step(1)} onkeydown={navigate} aria-label="Próxima imagem">
-				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+			<button
+				type="button"
+				disabled={!ready}
+				onclick={() => step(1)}
+				onkeydown={navigate}
+				aria-label="Próxima imagem"
+			>
+				<svg
+					width="22"
+					height="22"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.5"
+					aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg
+				>
 			</button>
 		</div>
 	</section>
@@ -120,10 +149,13 @@
 		justify-content: center;
 		align-items: center;
 		flex-wrap: wrap;
-		column-gap: .7rem;
-		padding: .25rem;
+		column-gap: 0.7rem;
+		padding: 0.25rem;
 		margin: 0;
-		font: 400 .8rem/1.4 Onest, Arial, sans-serif;
+		font:
+			400 0.8rem/1.4 Onest,
+			Arial,
+			sans-serif;
 		text-align: center;
 	}
 	.controls strong {

@@ -128,7 +128,10 @@ test('a home conecta WebSite e Organization e prioriza sua imagem responsiva', a
 	expect((await page.goto('/'))?.status()).toBe(200);
 	const hero = page.locator('.approved-hero .hero-art img');
 	await expect(hero).toHaveAttribute('fetchpriority', 'high');
-	await expect(hero).toHaveAttribute('srcset', /ceu-armilar-600\.webp 600w, .*ceu-armilar-1200\.webp 1200w/);
+	await expect(hero).toHaveAttribute(
+		'srcset',
+		/ceu-armilar-600\.webp 600w, .*ceu-armilar-1200\.webp 1200w/
+	);
 	const graph = (
 		await page.locator('head script[type="application/ld+json"]').allTextContents()
 	).flatMap((value) => JSON.parse(value)['@graph'] ?? []);
