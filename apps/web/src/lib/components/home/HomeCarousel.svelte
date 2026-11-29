@@ -12,7 +12,8 @@
 		heading,
 		slide,
 		footer,
-		shop = false
+		shop = false,
+		campaign = false
 	}: {
 		label: string;
 		count: number;
@@ -23,6 +24,7 @@
 		slide: Snippet<[number]>;
 		footer?: Snippet;
 		shop?: boolean;
+		campaign?: boolean;
 	} = $props();
 	let element: HTMLElement;
 	let index = $state(0);
@@ -30,7 +32,7 @@
 	let reduced = $state(false);
 	let ready = $state(false);
 	let controller: ReturnType<typeof registerHomeCarousel> | undefined;
-	let touch = { x: 0, y: 0 };
+	let touch: { x: number; y: number } | undefined;
 	function move(next: number) {
 		controller?.pause();
 		index = (next + count) % count;
@@ -40,24 +42,30 @@
 			position: index
 		});
 	}
+	function moveByKey(event: KeyboardEvent) {
+		if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+		event.preventDefault();
+		move(index + (event.key === 'ArrowRight' ? 1 : -1));
+	}
 	$effect(() => {
 		const blocked = toolActive;
 		controller?.setBlocked(blocked);
 	});
 	onMount(() => {
 		ready = true;
-		controller = registerHomeCarousel({
-			el: element,
-			count,
-			blocked: toolActive,
-			advance: () => {
-				index = (index + 1) % count;
-			},
-			playback: (state, motion) => {
-				playback = state;
-				reduced = motion;
-			}
-		});
+		if (campaign)
+			controller = registerHomeCarousel({
+				el: element,
+				count,
+				blocked: toolActive,
+				advance: () => {
+					index = (index + 1) % count;
+				},
+				playback: (state, motion) => {
+					playback = state;
+					reduced = motion;
+				}
+			});
 		let width = 0;
 		const reserve = () => {
 			for (const selector of ['.showcase-copy', '.showcase-cta']) {
@@ -103,9 +111,12 @@
 		touch = { x: event.touches[0].clientX, y: event.touches[0].clientY };
 		controller?.pause();
 	}}
+	ontouchcancel={() => (touch = undefined)}
 	ontouchend={(event) => {
+		if (!touch) return;
 		const dx = event.changedTouches[0].clientX - touch.x;
 		const dy = event.changedTouches[0].clientY - touch.y;
+		touch = undefined;
 		if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) move(index + (dx < 0 ? 1 : -1));
 	}}
 >
@@ -130,31 +141,35 @@
 	</div>
 	<div class={shop ? 'shop-showcase-bottom' : 'showcase-bottom'}>
 		{#if footer}{@render footer()}{/if}
-		<div class="banner-controls">
+		<div class="banner-controls" role="group" aria-label="Controles do carrossel">
 			<button
 				type="button"
 				aria-label={`Destaque anterior de ${label}`}
 				disabled={!ready}
+				onkeydown={moveByKey}
 				onclick={() => move(index - 1)}>←</button
 			>
-			<span class="banner-position" aria-live="off"
+			<span
+				class="banner-position"
+				aria-live={campaign && playback === 'playing' ? 'off' : 'polite'}
 				>{String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span
 			>
 			<button
 				type="button"
 				aria-label={`Próximo destaque de ${label}`}
 				disabled={!ready}
+				onkeydown={moveByKey}
 				onclick={() => move(index + 1)}>→</button
 			>
-			<button
-				type="button"
-				aria-label={`${playback === 'paused' ? 'Reproduzir' : 'Pausar'} destaques de ${label}`}
-				disabled={!ready || reduced}
-				title={reduced
-					? 'Movimento automático desativado pela sua preferência de movimento reduzido'
-					: undefined}
-				onclick={() => controller?.toggle()}>{playback === 'paused' ? '▶' : 'Ⅱ'}</button
-			>
+			{#if campaign}<button
+					type="button"
+					aria-label={`${playback === 'paused' ? 'Reproduzir' : 'Pausar'} destaques de ${label}`}
+					disabled={!ready || reduced}
+					title={reduced
+						? 'Movimento automático desativado pela sua preferência de movimento reduzido'
+						: undefined}
+					onclick={() => controller?.toggle()}>{playback === 'paused' ? '▶' : 'Ⅱ'}</button
+				>{/if}
 		</div>
 	</div>
 </section>

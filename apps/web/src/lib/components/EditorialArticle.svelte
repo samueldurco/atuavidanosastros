@@ -1,26 +1,38 @@
 <script lang="ts">
 	import type { EditorialDocument } from '$lib/server/editorial';
-	import { editorialTopic, reviewedGuideLink } from '$lib/data/editorial-topics';
+	import { editorialTopic, guideJourneys, reviewedGuideLink } from '$lib/data/editorial-topics';
+	import { freeToolById } from '$lib/data/free-tools';
+	import { customerOffers } from '$lib/data/product-copy';
 	import { interestNavigation } from '$lib/data/public-navigation';
+	import { trackRecentView } from '$lib/recent-views';
 	import MagazineBulletin from './MagazineBulletin.svelte';
 	import { mvpArt, mvpThemes } from '$lib/data/mvp-visual';
 	import { publicEditorialAuthor } from '$lib/data/editorial-author';
 	let {
 		document,
 		nextStep: previewNextStep,
-		related = []
+		related = [],
+		trackVisit = false
 	}: {
 		document: EditorialDocument;
 		nextStep?: { path: string; title: string };
 		related?: { path: string; title: string }[];
+		trackVisit?: boolean;
 	} = $props();
 	const nextStep = $derived(previewNextStep ?? reviewedGuideLink(document));
 	const relatedArticles = $derived(related.filter((item) => item.path !== nextStep?.path));
 	const topic = $derived(
 		interestNavigation.find((item) => item.id === editorialTopic(document.path))
 	);
+	const journey = $derived(guideJourneys[document.path]);
+	const tool = $derived(journey?.tool ? freeToolById(journey.tool) : undefined);
+	const offer = $derived(customerOffers.find((item) => item.id === journey?.offer));
+	const actionHref = $derived(nextStep?.path ?? tool?.href ?? topic?.toolHref);
 	const theme = $derived(topic ? mvpThemes[topic.id] : mvpThemes['meu-ceu']);
 	const author = $derived(publicEditorialAuthor(document.author));
+	$effect(() => {
+		if (trackVisit) trackRecentView('editorial', document.path);
+	});
 	const kindLabels: Record<string, string> = {
 		reporting: 'Reportagem',
 		column: 'Coluna',
@@ -125,15 +137,22 @@
 				</ul>
 			</section>
 			{#if topic}<aside class="article-next" style={`--topic-tint: ${theme.tint};`}>
-					<p class="eyebrow">Explore por você</p>
-					<h2>Seu próximo passo em {topic.label.toLowerCase()}.</h2>
-					<p>{topic.description}</p>
-					<a class="button" href={nextStep?.path ?? topic.toolHref}
-						>{nextStep?.title ?? topic.action} <span aria-hidden="true">↗</span></a
+					<h2>Ferramentas e leituras do tema</h2>
+					<a class="button" href={actionHref}
+						>{nextStep?.title ?? tool?.action ?? topic.action}
+						<span aria-hidden="true">↗</span></a
 					>
-					{#if nextStep?.path !== topic.href}
-						<a class="universe-link" href={topic.href}>Conhecer as leituras deste tema</a>
-					{/if}
+					<ul class="explore-links">
+						{#if tool && tool.href !== actionHref}
+							<li><a href={tool.href}>{tool.action}</a></li>
+						{/if}
+						{#if offer && offer.href !== actionHref}
+							<li><a href={offer.href}>{offer.name}</a></li>
+						{/if}
+						{#if topic.href !== actionHref}
+							<li><a href={topic.href}>{topic.label}</a></li>
+						{/if}
+					</ul>
 				</aside>{/if}
 			<div class="article-service">
 				<a href="/metodo">Conheça nosso método</a><a href="/fale-conosco?assunto=correcao"
@@ -142,9 +161,6 @@
 			</div>
 		</div>
 	</div>
-	{#if document.kind !== 'horoscope'}
-		<MagazineBulletin />
-	{/if}
 	{#if relatedArticles.length}<nav class="related-articles" aria-label="Artigos relacionados">
 			<div class="related-heading">
 				<h2>Continue a leitura</h2>
@@ -156,6 +172,9 @@
 					</li>{/each}
 			</ul>
 		</nav>{/if}
+	{#if document.kind !== 'horoscope'}
+		<MagazineBulletin />
+	{/if}
 </article>
 
 <style>
@@ -302,17 +321,18 @@
 	}
 	.article-next h2 {
 		font: 500 clamp(1.7rem, 3vw, 2.2rem)/1.15 var(--atv-font-display);
-		margin: 0;
+		margin: 0 0 1rem;
 	}
-	.article-next > p:not(.eyebrow) {
-		line-height: 1.7;
+	.explore-links {
+		padding-inline-start: 1.2rem;
+		margin: 0.75rem 0 0;
 	}
-	.universe-link {
-		display: flex;
+	.explore-links a {
+		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		margin-top: 0.75rem;
-		font-size: 0.85rem;
+		font-size: 0.95rem;
+		text-underline-offset: 0.22em;
 	}
 	.article-service {
 		display: flex;

@@ -124,32 +124,17 @@
 }
 .approved-home .hero-art {
 	position: relative;
-	isolation: isolate;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	gap: 20px;
-	padding: 60px 30px;
-	background: #102c3d url('/brand/mvp/assets/universos/fundo-home.webp') 77% center/auto 100%;
-	color: #fff0d2;
+	min-height: 100%;
 	overflow: hidden;
-}
-.approved-home .hero-art:before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	background: linear-gradient(90deg, #102c3d44, #102c3d33 60%, transparent);
+	background: #102c3d;
 }
 .approved-home .hero-art img {
-	width: min(100%, 420px);
-	height: auto;
-	filter: drop-shadow(0 10px 25px #0003);
-}
-.approved-home .hero-art > span {
-	text-align: center;
-	font: 400 27px/1.2 var(--atv-font-display);
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: 55% center;
 }
 .approved-home .home-section {
 	padding: 80px 0;
@@ -416,12 +401,6 @@
 	.approved-home .hero-brand-intro {
 		margin-bottom: 28px;
 	}
-	.approved-home .hero-art {
-		padding: 36px 20px;
-	}
-	.approved-home .hero-art > span {
-		font-size: 23px;
-	}
 	.approved-home .home-section-head {
 		gap: 32px;
 	}
@@ -471,26 +450,6 @@
 	}
 	.approved-home .hero-note {
 		margin-top: 12px;
-	}
-	.approved-home .hero-art {
-		min-height: 220px;
-		height: 240px;
-		padding: 14px 24px;
-		flex-direction: row;
-		justify-content: space-around;
-		gap: 12px;
-		background-size: cover;
-		background-position: center;
-	}
-	.approved-home .hero-art img {
-		width: 190px;
-		max-height: 100%;
-		object-fit: contain;
-	}
-	.approved-home .hero-art > span {
-		font-size: 24px;
-		text-align: left;
-		max-width: 180px;
 	}
 	.approved-home .home-section {
 		padding: 48px 0;
@@ -557,17 +516,6 @@
 	.approved-home #ferramentas > .wrap {
 		width: calc(100% - 36px);
 	}
-	.approved-home .hero-art {
-		height: 200px;
-		min-height: 0;
-		padding: 16px 20px;
-	}
-	.approved-home .hero-art img {
-		width: 155px;
-	}
-	.approved-home .hero-art > span {
-		font-size: 21px;
-	}
 	.approved-home .plus-plan-list {
 		grid-template-columns: 1fr;
 	}
@@ -603,5 +551,87 @@
 		scroll-behavior: auto;
 		transition: none !important;
 		animation: none !important;
+	}
+}
+
+.approved-home .home-destinations {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: clamp(1rem, 3vw, 2rem);
+	margin-block: 0 2rem;
+}
+.approved-home .destination-card {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	min-width: 0;
+	padding: clamp(1.25rem, 3vw, 2.5rem);
+	color: #143747;
+	background: #e7e9e2;
+	border: 1px solid #18374626;
+}
+.approved-home .destination-card.destination-plus {
+	background: #eae0cf;
+}
+.approved-home .destination-card.destination-store {
+	background: #e8eadd;
+}
+.approved-home .destination-card.destination-books {
+	background: #f0dfd8;
+}
+.approved-home .destination-card h3 {
+	font: 500 clamp(1.6rem, 3vw, 2.35rem) / 1.15 var(--atv-font-display);
+	margin: 0;
+}
+.approved-home .destination-card p {
+	margin: 0.65rem 0 1rem;
+}
+.approved-home .destination-card a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	gap: 1rem;
+	margin-top: auto;
+	color: inherit;
+	text-underline-offset: 4px;
+}
+.approved-home .destination-card img {
+	width: 100%;
+	height: clamp(10rem, 22vw, 18rem);
+	object-fit: cover;
+	margin-bottom: 1.1rem;
+}
+.approved-home .home-discovery {
+	background: #e7e8dc;
+}
+.approved-home .home-discovery h2 {
+	font: 500 clamp(1.9rem, 4vw, 3rem) / 1.15 var(--atv-font-display);
+	margin: 0 0 1.2rem;
+}
+.approved-home .discovery-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+	gap: 1rem;
+}
+.approved-home .discovery-grid a {
+	display: grid;
+	align-content: center;
+	gap: 0.45rem;
+	padding: clamp(1rem, 3vw, 2rem);
+	background: #fff9ee;
+	border: 1px solid #18374630;
+	color: #123544;
+}
+.approved-home .discovery-grid a span {
+	color: #4e6067;
+	font-size: 0.9rem;
+}
+@media (max-width: 680px) {
+	.approved-home .hero-art {
+		min-height: 0;
+		aspect-ratio: 16 / 9;
+	}
+	.approved-home .home-destinations {
+		grid-template-columns: 1fr;
 	}
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { reviewedDestination, shopDelivery } from '$lib/data/shop-commerce';
+	import { saveShopPostalCode } from '$lib/shop-postal-code';
 	const postalCodePattern = '[0-9]{5}-?[0-9]{3}';
 	let {
 		slug,
@@ -44,6 +45,8 @@
 	$effect(() => {
 		void postal;
 		void variantId;
+		void slug;
+		void price;
 		generation++;
 		quote = null;
 		quoting = false;
@@ -53,6 +56,7 @@
 	async function calculate(event: SubmitEvent) {
 		event.preventDefault();
 		if (quoting || !variantId || !/^\d{8}$/.test(postal)) return;
+		saveShopPostalCode(postal);
 		const current = ++generation;
 		quote = null;
 		quoting = true;

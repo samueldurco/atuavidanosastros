@@ -5,10 +5,16 @@
 	import '$lib/styles/mvp-product-art.css';
 	const products = launchProducts;
 	let active = $state(0);
+	let touch: { x: number; y: number } | undefined;
 	const product = $derived(products[active]);
 	const theme = $derived(mvpThemes[mvpTheme(product.universe)]);
 	function step(direction: number) {
 		active = (active + direction + products.length) % products.length;
+	}
+	function stepByKey(event: KeyboardEvent) {
+		if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+		event.preventDefault();
+		step(event.key === 'ArrowRight' ? 1 : -1);
 	}
 </script>
 
@@ -16,12 +22,30 @@
 	<div class="home-wrap">
 		<header class="launch-heading">
 			<div>
-				<p class="eyebrow">05 / Lançamentos</p>
+				<p class="eyebrow">Lançamentos</p>
 				<h2 id="launch-heading">Uma situação.<br /><em>Um novo olhar.</em></h2>
 			</div>
 			<p>Conheça os onze lançamentos e abra o teste gratuito na sua conta.</p>
 		</header>
-		<div class="launch-feature" style={`--launch-ink:${theme.ink};--launch-tint:${theme.tint}`}>
+		<div
+			class="launch-feature"
+			role="group"
+			aria-label="Lançamento em destaque"
+			ontouchstart={(event) => {
+				const point = event.touches[0];
+				touch = { x: point.clientX, y: point.clientY };
+			}}
+			ontouchcancel={() => (touch = undefined)}
+			ontouchend={(event) => {
+				if (!touch) return;
+				const point = event.changedTouches[0];
+				const dx = point.clientX - touch.x;
+				const dy = point.clientY - touch.y;
+				touch = undefined;
+				if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+			}}
+			style={`--launch-ink:${theme.ink};--launch-tint:${theme.tint}`}
+		>
 			<div class="launch-art" aria-hidden="true"><MvpProductArt productId={product.id} /></div>
 			<div class="launch-copy" aria-live="polite" aria-atomic="true">
 				<p class="eyebrow">Leitura digital · Teste gratuito</p>
@@ -38,9 +62,19 @@
 				>
 			</div>
 			<div class="launch-controls" role="group" aria-label="Escolher lançamento em destaque">
-				<button type="button" onclick={() => step(-1)} aria-label="Lançamento anterior">←</button>
+				<button
+					type="button"
+					onkeydown={stepByKey}
+					onclick={() => step(-1)}
+					aria-label="Lançamento anterior">←</button
+				>
 				<span>{active + 1} / {products.length}</span>
-				<button type="button" onclick={() => step(1)} aria-label="Próximo lançamento">→</button>
+				<button
+					type="button"
+					onkeydown={stepByKey}
+					onclick={() => step(1)}
+					aria-label="Próximo lançamento">→</button
+				>
 			</div>
 		</div>
 		<a class="launch-all" href="/lancamentos"
@@ -79,6 +113,7 @@
 	}
 	.launch-feature {
 		position: relative;
+		touch-action: pan-y pinch-zoom;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		background: #fff8e9;

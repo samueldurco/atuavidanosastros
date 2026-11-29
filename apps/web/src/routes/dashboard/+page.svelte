@@ -4,5 +4,8 @@
 	let { data } = $props();
 </script>
 
-{#if data.trialLibrary}<TrialLibrary library={data.trialLibrary} />{/if}
-<Dashboard {data} />
+<Dashboard {data} ownedDigitalIds={data.ownedDigitalIds}>
+	{#snippet next()}
+		{#if data.trialLibrary}<TrialLibrary library={data.trialLibrary} />{/if}
+	{/snippet}
+</Dashboard>

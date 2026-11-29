@@ -17,14 +17,13 @@
 	<div data-stitch="ID-01">
 		<PageIntro
 			eyebrow="Minha conta"
-			title="Entre para acessar suas leituras"
-			description="Use sua conta para acessar a Biblioteca e continuar a leitura que você escolheu."
+			title="Entre ou cadastre-se"
+			description="Acesse sua Biblioteca e retome as leituras da sua conta."
 		/>
 		<div class="access-grid">
 			<section class="card login" aria-labelledby="access-title">
 				<img src="/brand/mvp/assets/marca-clara.svg" alt="" width="64" height="64" />
-				<p class="eyebrow">Acesso à sua conta</p>
-				<h2 id="access-title">Acesse sua conta</h2>
+				<h2 id="access-title">Entrar com Google</h2>
 				{#if data.logoutStatus === 'success'}
 					<StatePanel
 						kind="success"
@@ -42,7 +41,10 @@
 						</form>
 					</StatePanel>
 				{/if}
-				<p>Continue com sua conta Google. Depois do login, você voltará à página que escolheu.</p>
+				<p>
+					Use sua conta Google para entrar ou criar seu cadastro. Depois, você volta à página que
+					escolheu.
+				</p>
 				<form method="POST" action={`?/google&next=${encodeURIComponent(data.next)}`}>
 					<Button type="submit" disabled={!data.authConfigured}>Continuar com Google</Button>
 				</form>

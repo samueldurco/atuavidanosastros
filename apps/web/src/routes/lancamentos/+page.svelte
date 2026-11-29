@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { productTrialHref } from '@atv/domain';
 	import DigitalProductArtwork from '$lib/components/DigitalProductArtwork.svelte';
 	import DigitalStoreNav from '$lib/components/DigitalStoreNav.svelte';
@@ -6,6 +7,7 @@
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+	let ready = $state(false);
 	let search = $state('');
 	let universe = $state('all');
 	let phase = $state('all');
@@ -43,6 +45,10 @@
 	const filteredDebut = $derived(visibleProducts.filter((product) => product.phase === 'debut'));
 	const filteredNext = $derived(visibleProducts.filter((product) => product.phase === 'next'));
 	const hasFilters = $derived(Boolean(search.trim()) || universe !== 'all' || phase !== 'all');
+	onMount(() => {
+		ready = true;
+	});
+
 	function clearFilters() {
 		search = '';
 		universe = 'all';
@@ -158,19 +164,21 @@
 						id="launch-search"
 						type="search"
 						placeholder="Ex.: conversa, talento…"
+						disabled={!ready}
 						bind:value={search}
 					/>
 				</div>
 				<div class="filter-field">
 					<label for="launch-universe">Qual assunto?</label><select
 						id="launch-universe"
+						disabled={!ready}
 						bind:value={universe}
 						><option value="all">Todos os assuntos</option
 						>{#each availableUniverses as [id, label] (id)}<option value={id}>{label}</option
 							>{/each}</select
 					>
 				</div>
-				<fieldset class="phase-options" aria-label="Fase dos lançamentos">
+				<fieldset class="phase-options" aria-label="Fase dos lançamentos" disabled={!ready}>
 					<legend>Explore a coleção</legend><button
 						type="button"
 						aria-pressed={phase === 'all'}
@@ -201,6 +209,7 @@
 					<div class="order-field">
 						<label for="launch-order">Ordenar por</label><select
 							id="launch-order"
+							disabled={!ready}
 							bind:value={order}
 							><option value="editorial">Ordem da coleção</option><option value="az"
 								>Nome: A a Z</option

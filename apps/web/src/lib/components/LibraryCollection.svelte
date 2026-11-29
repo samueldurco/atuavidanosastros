@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { privateUniverseVisual } from '$lib/data/mvp-private-visual';
 	import '$lib/styles/mvp-private.css';
@@ -12,8 +13,13 @@
 	import { libraryItemHref, libraryPageHref, type LibraryPageData } from '$lib/library-page';
 	let {
 		data,
-		pageHref = libraryPageHref
-	}: { data: LibraryPageData; pageHref?: (before: string | null) => string } = $props();
+		pageHref = libraryPageHref,
+		children
+	}: {
+		data: LibraryPageData;
+		pageHref?: (before: string | null) => string;
+		children?: Snippet;
+	} = $props();
 	let query = $state('');
 	let universe = $state('all');
 	let sort = $state('recent');
@@ -69,16 +75,6 @@
 			? 'Entre para acessar as leituras salvas na sua conta.'
 			: 'Abra suas leituras salvas, consulte pedidos ou escolha uma nova leitura.'}
 	/>
-	<details class="intake-options">
-		<summary>Conhecer as leituras e consultar disponibilidade</summary>
-		<p>Confira a disponibilidade de cada produto antes de fazer um pedido.</p>
-		<ul>
-			{#each customerProducts as product (product.id)}<li>
-					<a href={product.href}>{product.name}</a>
-				</li>{/each}
-		</ul>
-	</details>
-	{#if !data.preview}<ContinuityManager sources={data.items} /><ContinuityAccess />{/if}
 	{#if data.libraryError}<StatePanel
 			kind="error"
 			title="Não foi possível carregar sua Biblioteca."
@@ -97,9 +93,13 @@
 	{:else if data.items.length}
 		<section class="library-summary" aria-label="Resumo do acervo">
 			<div>
-				<p class="eyebrow">Continuidade</p>
 				<h2>Suas leituras salvas</h2>
-				<p>Os resultados salvos ficam aqui para consulta, com a data e o contexto disponíveis.</p>
+				{#if !data.pagination.before && data.items[0]}
+					<p>{data.items[0].title}</p>
+					<Button href={libraryItemHref(data.items[0].id, null)} variant="secondary">
+						Abrir o resultado mais recente
+					</Button>
+				{/if}
 			</div>
 			<p class="item-count">
 				<strong>{data.items.length}</strong><span
@@ -203,6 +203,17 @@
 				>{/if}
 		</nav>
 	{/if}
+	{@render children?.()}
+	{#if !data.preview}<ContinuityManager sources={data.items} /><ContinuityAccess />{/if}
+	<details class="intake-options">
+		<summary>Conhecer as leituras e consultar disponibilidade</summary>
+		<p>Confira a disponibilidade de cada produto antes de fazer um pedido.</p>
+		<ul>
+			{#each customerProducts as product (product.id)}<li>
+					<a href={product.href}>{product.name}</a>
+				</li>{/each}
+		</ul>
+	</details>
 </div>
 
 <style>
@@ -213,11 +224,13 @@
 		margin-top: 2rem;
 	}
 	.read-link {
-		display: block;
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
 		width: fit-content;
 		padding-block: 0.75rem;
 		margin-top: 0.75rem;
-		font-size: 0.875rem;
+		font-size: 1rem;
 	}
 	.library-summary {
 		display: flex;
@@ -247,6 +260,9 @@
 	}
 	.item-count span {
 		font-size: 0.8rem;
+	}
+	.filters .chip {
+		min-height: 44px;
 	}
 	.search-row {
 		display: grid;

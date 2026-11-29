@@ -1,5 +1,7 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { universes } from '$lib/data/site';
+	import { customerOffers } from '$lib/data/product-copy';
 	import { privateUniverseVisual } from '$lib/data/mvp-private-visual';
 	import '$lib/styles/mvp-private.css';
 	import PageIntro from '$lib/components/ui/PageIntro.svelte';
@@ -8,8 +10,15 @@
 	import Button from '$lib/components/ui/Button.svelte';
 	import { natalSummaryCopy, type DashboardData } from '$lib/dashboard';
 	import DashboardContinuity from '$lib/components/DashboardContinuity.svelte';
-	let { data }: { data: DashboardData } = $props();
+	import SavedReadingItem from '$lib/components/SavedReadingItem.svelte';
+
+	let { data, ownedDigitalIds = [], next }: {
+		data: DashboardData;
+		ownedDigitalIds?: string[];
+		next?: Snippet;
+	} = $props();
 	const natalCopy = $derived(natalSummaryCopy(data.natal));
+	const ownedReadings = $derived(customerOffers.filter(({ id }) => ownedDigitalIds.includes(id)));
 </script>
 
 <svelte:head
@@ -21,7 +30,7 @@
 <div class="mvp-private" data-mvp-private="dashboard" data-stitch="MEM-01">
 	<PageIntro
 		eyebrow="Área pessoal"
-		title="Minhas leituras"
+		title="Minha área"
 		description={data.preview
 			? 'Entre para acessar suas leituras salvas e seus dados de nascimento.'
 			: 'Acesse suas leituras salvas ou escolha um tema para conhecer.'}
@@ -39,6 +48,10 @@
 				<h2 id="attention-title">{data.items[0].title}</h2>
 				<p>Abra o resultado que você salvou na Biblioteca.</p>
 				<Button href={`/biblioteca/${data.items[0].id}`}>Abrir leitura</Button>
+			{:else if ownedReadings.length}
+				<h2 id="attention-title">Suas leituras adquiridas</h2>
+				<p>Encontre as leituras da sua conta e confira como acessá-las.</p>
+				<Button href="#leituras-adquiridas">Ver minhas leituras</Button>
 			{:else}
 				<p class="eyebrow">Mapa astral, previsões e mais</p>
 				<h2 id="attention-title">Conheça as leituras de astrologia</h2>
@@ -47,7 +60,7 @@
 			{/if}
 		</div>
 		<div class="attention-note">
-			<span class="note-number">01</span><strong>Seus dados de nascimento</strong>
+			<strong>Seus dados de nascimento</strong>
 			<p>
 				Data, hora e local de nascimento são usados para calcular seu mapa astral. Você pode salvar
 				esses dados na sua conta.
@@ -56,35 +69,16 @@
 		</div>
 	</section>
 	<div class="dashboard-grid">
-		<div>
+		<div id="minhas-leituras">
 			<section aria-labelledby="resume-title">
 				<div class="section-label">
 					<h2 id="resume-title">Leituras salvas</h2>
 					<a href="/biblioteca">Ver Biblioteca →</a>
 				</div>
 				{#if data.items.length}<div class="recent-list">
-						{#each data.items as item (item.id)}<article class="recent-item">
-								<span class="paper-mark" aria-hidden="true"
-									><img
-										src="/brand/mvp/assets/marca-escura.svg"
-										alt=""
-										width="38"
-										height="38"
-									/></span
-								>
-								<div>
-									<p class="eyebrow">Na sua Biblioteca</p>
-									<h3>{item.title}</h3>
-									<p>
-										Salvo em {new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' }).format(
-											new Date(item.created_at)
-										)}
-									</p>
-								</div>
-								<a href={`/biblioteca/${item.id}`} aria-label={`Abrir ${item.title}`}
-									>Abrir leitura →</a
-								>
-							</article>{/each}
+						{#each data.items as item (item.id)}
+							<SavedReadingItem title={item.title} date={item.created_at} href={`/biblioteca/${item.id}`} />
+						{/each}
 					</div>
 				{:else if !data.libraryError}<StatePanel
 						title="Você ainda não tem leituras salvas."
@@ -93,6 +87,23 @@
 						></StatePanel
 					>{/if}
 			</section>
+			{#if ownedReadings.length}
+				<section class="owned-readings" aria-labelledby="leituras-adquiridas">
+					<div class="section-label">
+						<h2 id="leituras-adquiridas">Leituras adquiridas</h2>
+					</div>
+					{#each ownedReadings as offer (offer.id)}
+						<SavedReadingItem
+							title={offer.name}
+							status="Na sua conta"
+							href={offer.state === 'ACTIVE' && offer.personalized
+								? `/biblioteca/nova/${offer.id}`
+								: undefined}
+							action="Iniciar leitura"
+						/>
+					{/each}
+				</section>
+			{/if}
 			<DashboardContinuity summary={data.continuity} />
 		</div>
 		<aside>
@@ -114,6 +125,7 @@
 			</div>
 		</aside>
 	</div>
+	{#if next}{@render next()}{/if}
 	<section class="universe-section" aria-labelledby="paths-title">
 		<p class="eyebrow">Escolha um tema</p>
 		<h2 id="paths-title">O que você quer conhecer?</h2>
@@ -164,12 +176,6 @@
 		padding-left: 2rem;
 		font-size: 0.85rem;
 	}
-	.note-number {
-		display: block;
-		color: var(--atv-text-accent);
-		font: 500 2.5rem var(--atv-font-display);
-		margin-bottom: 1rem;
-	}
 	.dashboard-grid {
 		display: grid;
 		grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
@@ -187,34 +193,11 @@
 		margin: 0;
 		font: 500 1.6rem var(--atv-font-display);
 	}
-	.section-label a,
-	.recent-item a {
+	.section-label a {
 		font-size: 0.85rem;
 	}
-	.recent-item {
-		display: flex;
-		gap: 1rem;
-		align-items: center;
-		padding: 1.5rem 0;
-		border-bottom: 1px solid var(--atv-border);
-	}
-	.recent-item > div {
-		flex: 1;
-	}
-	.recent-item h3 {
-		margin: 0;
-		font: 500 1.4rem var(--atv-font-display);
-	}
-	.recent-item p:last-child {
-		margin: 0.4rem 0 0;
-		font-size: 0.8rem;
-		color: var(--atv-text-secondary);
-	}
-	.paper-mark {
-		flex: 0 0 2.5rem;
-		height: 3.3rem;
-		border: 1px solid var(--atv-gold-500);
-		background: var(--atv-surface-card);
+	.owned-readings {
+		margin-block: 2rem;
 	}
 	.context-copy,
 	.account-note p {
@@ -289,9 +272,6 @@
 		}
 		.universe-grid {
 			grid-template-columns: 1fr 1fr;
-		}
-		.recent-item {
-			flex-wrap: wrap;
 		}
 	}
 	@media (max-width: 400px) {

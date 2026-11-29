@@ -1,5 +1,6 @@
 <script lang="ts">
 	import MagazineBulletin from '$lib/components/MagazineBulletin.svelte';
+	import RecentlyViewed from '$lib/components/RecentlyViewed.svelte';
 	import { magazineSections } from '$lib/data/magazine-navigation';
 	import { mvpArt, mvpThemes } from '$lib/data/mvp-visual';
 	import { interestNavigation } from '$lib/data/public-navigation';
@@ -17,10 +18,10 @@
 </script>
 
 <div class="magazine container">
-	<header class="masthead">
-		<div>
+	<header class="masthead" class:cover={data.showCover}>
+		<div class="masthead-copy">
 			<h1>Revista ATVNA</h1>
-			<p>Trânsitos astrológicos, guias e horóscopos.</p>
+			<p>Guias sobre astrologia, Tarot e sonhos, além de previsões por signo.</p>
 		</div>
 		<form
 			class="search"
@@ -42,6 +43,18 @@
 				<button type="submit">Buscar</button>
 			</div>
 		</form>
+		{#if data.showCover}
+			<img
+				class="masthead-art"
+				src="/brand/mvp/assets/revista/capa-editorial.webp"
+				srcset="/brand/mvp/assets/revista/capa-editorial-mobile.webp 640w, /brand/mvp/assets/revista/capa-editorial.webp 1200w"
+				sizes="(max-width: 680px) 92vw, 48vw"
+				alt=""
+				width="1200"
+				height="800"
+				fetchpriority="high"
+			/>
+		{/if}
 	</header>
 
 	<nav class="sections" aria-label="Seções da Revista">
@@ -94,8 +107,11 @@
 								loading="lazy"
 							/>
 							<div>
-								<h3><a href={topic.href}>{topic.label} <span aria-hidden="true">↗</span></a></h3>
+								<h3>
+									<a href={topic.universeHref}>{topic.label} <span aria-hidden="true">↗</span></a>
+								</h3>
 								<a class="topic-read" href={topic.read.path}>{topic.read.title}</a>
+								<a class="topic-archive" href={topic.href}>Ver artigos do tema</a>
 							</div>
 						</div>
 					{/each}
@@ -185,6 +201,9 @@
 			</p>
 		{/if}
 	</section>
+	{#if data.showCover}
+		<RecentlyViewed scopes={['editorial']} />
+	{/if}
 </div>
 
 <style>
@@ -197,6 +216,35 @@
 		align-items: end;
 		gap: 1rem 2rem;
 		padding-bottom: 1.35rem;
+	}
+	.masthead.cover {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+		align-items: center;
+		gap: 1.2rem 0;
+		padding: 0;
+		margin-bottom: 1.35rem;
+		border: 1px solid var(--atv-border);
+		background: var(--atv-paper-0);
+	}
+	.cover .masthead-copy,
+	.cover .search {
+		margin-inline: clamp(1.25rem, 4vw, 4.25rem);
+	}
+	.cover .masthead-copy {
+		align-self: end;
+		padding-top: clamp(1.5rem, 4vw, 3.5rem);
+	}
+	.cover .search {
+		align-self: start;
+		padding-bottom: clamp(1.5rem, 4vw, 3.5rem);
+	}
+	.masthead-art {
+		grid-area: 1 / 2 / span 2 / 3;
+		width: 100%;
+		height: 100%;
+		aspect-ratio: 3 / 2;
+		object-fit: cover;
+		display: block;
 	}
 	.masthead h1 {
 		margin: 0;
@@ -226,6 +274,12 @@
 		border-radius: 0.25rem;
 		font: inherit;
 		padding: 0.55rem 0.75rem;
+	}
+	.topic-archive {
+		display: block;
+		width: fit-content;
+		margin-top: 0.35rem;
+		font-size: 0.875rem;
 	}
 	.search input {
 		width: 100%;
@@ -425,8 +479,16 @@
 	}
 	@media (max-width: 680px) {
 		.masthead,
+		.masthead.cover,
 		.features {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.masthead-art {
+			grid-area: auto;
+			aspect-ratio: 2 / 1;
+		}
+		.cover .search {
+			padding-bottom: 0;
 		}
 		.article-card {
 			grid-template-columns: minmax(0, 1fr) auto;

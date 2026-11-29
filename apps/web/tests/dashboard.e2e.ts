@@ -1,11 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/dashboard/_spec');
-	const reject = page.getByRole('button', { name: 'Recusar opcionais' });
-	await expect(reject).toBeVisible();
-	await reject.click();
-	await expect(reject).toHaveCount(0);
+	await page.addInitScript(() => localStorage.setItem('atv-analytics-consent', 'denied'));
 });
 
 for (const [state, title, action] of [
@@ -48,10 +44,34 @@ test('library failure is not an empty library; recovery restores independent sta
 		page.getByRole('heading', { name: 'Leitura sintética de teste', level: 3 })
 	).toBeVisible();
 	await expect(
-		page.getByRole('link', { name: 'Abrir Leitura sintética de teste' })
+		page.getByRole('link', { name: 'Abrir leitura: Leitura sintética de teste', exact: true })
 	).toHaveAttribute('href', '/biblioteca/00000000-0000-4000-8000-000000000052');
 	await expect(page.getByText('Não foi possível carregar seus dados de nascimento.')).toBeVisible();
 	await expect(page.getByText('Sua Biblioteca não carregou agora.')).toHaveCount(0);
+});
+
+test('Minha área gives precedence to saved and acquired readings', async ({ page }) => {
+	await page.goto('/dashboard/_spec?state=exact&owned=1#minhas-leituras');
+	const readingList = page.locator('#minhas-leituras');
+	const spotlight = page.getByRole('region', { name: 'Suas leituras adquiridas', exact: true });
+	await expect(spotlight.getByRole('link', { name: 'Ver minhas leituras' })).toHaveAttribute(
+		'href',
+		'#leituras-adquiridas'
+	);
+	const acquired = readingList.getByRole('region', { name: 'Leituras adquiridas', exact: true });
+	await expect(acquired.getByRole('heading', { name: 'Mapa Astral Completo' })).toBeVisible();
+
+	await page.goto('/dashboard/_spec?state=exact&owned=1&library=saved');
+	const resume = page.getByRole('region', { name: 'Leitura sintética de teste', exact: true });
+	await expect(resume.getByRole('link', { name: 'Abrir leitura' })).toHaveAttribute(
+		'href',
+		'/biblioteca/00000000-0000-4000-8000-000000000052'
+	);
+	await expect(acquired.getByRole('heading', { name: 'Mapa Astral Completo' })).toBeVisible();
+
+	await page.goto('/dashboard/_spec?state=new#minhas-leituras');
+	await expect(readingList.getByRole('heading', { name: 'Leituras salvas', exact: true })).toBeVisible();
+	await expect(acquired).toHaveCount(0);
 });
 
 for (const [state, copy] of [

@@ -1,4 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
+import { editorialTopic, editorialTopicPaths, guideJourneys } from '$lib/data/editorial-topics';
 import {
 	articleSeo,
 	belongsToEditorialHub,
@@ -27,28 +28,18 @@ export async function loadEditorialDocument(path: string, fetchAsset?: Editorial
 	const document = await read.document(canonical, fetchAsset);
 	if (!document) error(404, 'Esta leitura ainda não está publicada.');
 	if (canonical !== path) redirect(301, document.path);
-	const groups = [
-		[
-			'/ascendente',
-			'/noticias/2026/10/sol-lua-ascendente',
-			'/mapa-astral',
-			'/noticias/2026/10/horario-nascimento-mapa-astral',
-			'/noticias/2026/10/meio-do-ceu-e-reflexao-de-carreira'
-		],
-		['/mercurio-retrogrado', '/noticias/2026/10/fases-da-lua'],
-		[
-			'/noticias/2026/10/sinastria-e-combinacao-de-signos',
-			'/noticias/2026/10/sinastria-dados-e-consentimento'
-		],
-		['/noticias/2026/10/arcanos-maiores-e-menores', '/noticias/2026/10/perguntas-para-o-tarot'],
-		['/noticias/2026/10/diario-de-sonhos']
-	];
-	const group = groups.find((paths) => paths.includes(document.path)) ?? [];
-	const related = (
-		group.length
-			? await read.summaries((entry) => entry.id !== document.id && group.includes(entry.path))
-			: []
-	)
+	const topic = editorialTopic(document.path);
+	const relatedPaths = new Set([
+		...(guideJourneys[document.path]?.connectedGuides ?? []),
+		...(topic ? editorialTopicPaths[topic] : [])
+	]);
+	relatedPaths.delete(document.path);
+	const available = relatedPaths.size
+		? await read.summaries((entry) => relatedPaths.has(entry.path))
+		: [];
+	const related = [...relatedPaths]
+		.map((candidate) => available.find((entry) => entry.path === candidate))
+		.filter((entry) => entry !== undefined)
 		.slice(0, 3)
 		.map(({ path, title }) => ({ path, title }));
 	return { document, related, seo: articleSeo(document) };

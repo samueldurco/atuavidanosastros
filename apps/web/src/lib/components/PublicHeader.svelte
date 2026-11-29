@@ -101,7 +101,7 @@
 	let active = $state<string | null>(null);
 	let ready = $state(false);
 	let compactHeader = $state(false);
-	const isBookshop = $derived(/^\/loja\/livraria\/?$/.test(page.url.pathname));
+	const path = $derived(page.url.pathname);
 	let headerSlot: HTMLDivElement;
 	let header: HTMLElement;
 	let menuButton: HTMLButtonElement;
@@ -110,7 +110,11 @@
 		ready = true;
 	});
 	$effect(() => {
-		if (!isBookshop) return;
+		if (
+			path.startsWith('/loja/checkout/') ||
+			/^\/biblioteca\/(?:[0-9a-f-]{36}|_spec\/leitor)\/?$/i.test(path)
+		)
+			return;
 
 		let previousScroll = Math.max(0, window.scrollY);
 		let directionStart = previousScroll;
@@ -165,7 +169,7 @@
 </script>
 
 <svelte:window onkeydown={onKey} onclick={outside} />
-<div bind:this={headerSlot} class="header-slot" class:bookshop-header={isBookshop}>
+<div bind:this={headerSlot} class="header-slot">
 	<header
 		bind:this={header}
 		class="site-header approved-header"
@@ -249,7 +253,7 @@
 					</div>
 				{/each}
 				<a class="account-link" href={page.data.user ? '/dashboard' : '/entrar'} onclick={dismiss}
-					>{isBookshop && !page.data.user ? 'Entre ou cadastre-se' : 'Minha área'}
+					>{page.data.user ? 'Minha área' : 'Entre ou cadastre-se'}
 					<span aria-hidden="true">↗</span></a
 				>
 				{#if page.data.user}<SignOutButton />{/if}
@@ -259,32 +263,29 @@
 </div>
 
 <style>
-	.header-slot:not(.bookshop-header) {
-		display: contents;
-	}
-	.bookshop-header {
+	.header-slot {
 		--expanded-header-row: 92px;
 		--compact-header-row: 60px;
 		min-height: calc(var(--expanded-header-row) + 1px);
 	}
-	.bookshop-header .approved-header-inner {
+	.header-slot .approved-header-inner {
 		min-height: var(--expanded-header-row);
 	}
-	.bookshop-header .compact-scroll {
+	.header-slot .compact-scroll {
 		position: fixed;
 		inset: 0 0 auto;
 		box-shadow: 0 6px 18px #06222b29;
 	}
-	.bookshop-header .compact-scroll .approved-header-inner {
+	.header-slot .compact-scroll .approved-header-inner {
 		min-height: var(--compact-header-row);
 	}
 	@media (max-width: 1120px) {
-		.bookshop-header {
+		.header-slot {
 			--expanded-header-row: 82px;
 		}
 	}
 	@media (max-width: 960px) {
-		.bookshop-header {
+		.header-slot {
 			--expanded-header-row: 78px;
 		}
 	}
@@ -414,13 +415,13 @@
 		color: #52626a;
 	}
 	@container approved-header (min-width: 1121px) {
-		.bookshop-header :is(.nav-trigger, .account-link, .nav-panel-heading a, .nav-item strong) {
+		.header-slot :is(.nav-trigger, .account-link, .nav-panel-heading a, .nav-item strong) {
 			font-size: 14px;
 		}
-		.bookshop-header .nav-item small {
+		.header-slot .nav-item small {
 			font-size: 13px;
 		}
-		.bookshop-header :is(.nav-trigger, .account-link) > span {
+		.header-slot :is(.nav-trigger, .account-link) > span {
 			font-size: 16px;
 		}
 	}

@@ -13,16 +13,21 @@
 		type CatalogOrder
 	} from '$lib/data/shop-catalog';
 	import ShopCollectionsNav from './ShopCollectionsNav.svelte';
+	import ShopGiftHero from './ShopGiftHero.svelte';
+	import ShopPostalShortcut from './ShopPostalShortcut.svelte';
+	import ShopRecommendations from './ShopRecommendations.svelte';
 	let {
 		collection,
 		department,
 		showSignCollections = false,
+		giftLanding = false,
 		ariesOnly = false,
 		commerceEnabled = false
 	}: {
 		collection?: ShopCollection;
 		department?: ShopDepartment;
 		showSignCollections?: boolean;
+		giftLanding?: boolean;
 		ariesOnly?: boolean;
 		commerceEnabled?: boolean;
 	} = $props();
@@ -122,30 +127,33 @@
 			<p class="eyebrow">ATVNA · arte zodiacal</p>
 			<h1 id="shop-showcase-title">{title}</h1>
 		</div>
-		<form
-			class="catalog-search"
-			role="search"
-			aria-label="Buscar na Loja dos Signos"
-			onsubmit={(event) => event.preventDefault()}
-		>
-			<label class="sr-only" for="shop-search">Buscar peça ou signo</label>
-			<input
-				id="shop-search"
-				type="search"
-				bind:value={query}
-				disabled={!ready}
-				placeholder="Busque uma peça, um signo…"
-			/>
-			<button type="submit" aria-label="Buscar" disabled={!ready}
-				><svg
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.7"
-					aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg
-				></button
+		<div class="catalog-tools">
+			<ShopPostalShortcut />
+			<form
+				class="catalog-search"
+				role="search"
+				aria-label="Buscar na Loja dos Signos"
+				onsubmit={(event) => event.preventDefault()}
 			>
-		</form>
+				<label class="sr-only" for="shop-search">Buscar peça ou signo</label>
+				<input
+					id="shop-search"
+					type="search"
+					bind:value={query}
+					disabled={!ready}
+					placeholder="Busque uma peça, um signo…"
+				/>
+				<button type="submit" aria-label="Buscar" disabled={!ready}
+					><svg
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.7"
+						aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg
+					></button
+				>
+			</form>
+		</div>
 	</div>
 	<nav class="shop-departments" aria-label="Categorias da Loja dos Signos">
 		<a href="/loja" aria-current={!collection && !department ? 'page' : undefined}>Todas as peças</a
@@ -155,38 +163,42 @@
 				aria-current={department?.id === item.id ? 'page' : undefined}>{item.label}</a
 			>{/each}
 	</nav>
-	<div class="catalog-banner">
-		<picture
-			><source
-				media="(max-width: 640px)"
-				srcset="/brand/shop/storefront-20261118/celestial-garden-small.webp"
-			/><img
-				src="/brand/shop/storefront-20261118/celestial-garden.webp"
-				alt=""
-				width="1800"
-				height="600"
-				fetchpriority="high"
-			/></picture
-		>
-		<div class="banner-copy">
-			<p class="eyebrow">Os astros no seu dia a dia</p>
-			<h2>
-				{collection?.slug === 'casal'
-					? 'Dois signos. Uma história.'
-					: 'Seu signo, em forma de arte.'}
-			</h2>
-			<p>
-				{department?.description ??
-					(collection?.slug === 'casal'
-						? 'Aquarelas de encontros para vestir e presentear.'
-						: 'Aquarelas zodiacais para vestir, levar com você e dar de presente.')}
-			</p>
-			<a href="#vitrine">Explorar as peças <span aria-hidden="true">↓</span></a>
+	{#if giftLanding}
+		<ShopGiftHero />
+	{:else}
+		<div class="catalog-banner">
+			<picture
+				><source
+					media="(max-width: 640px)"
+					srcset="/brand/shop/storefront-20261118/celestial-garden-small.webp"
+				/><img
+					src="/brand/shop/storefront-20261118/celestial-garden.webp"
+					alt=""
+					width="1800"
+					height="600"
+					fetchpriority="high"
+				/></picture
+			>
+			<div class="banner-copy">
+				<p class="eyebrow">Os astros no seu dia a dia</p>
+				<h2>
+					{collection?.slug === 'casal'
+						? 'Dois signos. Uma história.'
+						: 'Seu signo, em forma de arte.'}
+				</h2>
+				<p>
+					{department?.description ??
+						(collection?.slug === 'casal'
+							? 'Aquarelas de encontros para vestir e presentear.'
+							: 'Aquarelas zodiacais para vestir, levar com você e dar de presente.')}
+				</p>
+				<a href="#vitrine">Explorar as peças <span aria-hidden="true">↓</span></a>
+			</div>
 		</div>
-	</div>
+	{/if}
 	<div class="catalog-services">
 		<span><b aria-hidden="true">✧</b> Artes com identidade ATVNA</span><a href="/loja/frete"
-			>Frete e prazo pelo seu CEP <span aria-hidden="true">↗</span></a
+			>Envio e entrega <span aria-hidden="true">↗</span></a
 		><a href="/loja/devolucoes">Trocas e devoluções <span aria-hidden="true">↗</span></a>
 	</div>
 	<ShopCollectionsNav current={collection?.slug} {showSignCollections} compact />
@@ -315,6 +327,9 @@
 			? 'As peças com compra online estão sinalizadas. Confira as opções, o preço final e a disponibilidade na página da peça. Vendemos uma peça por pedido. As demais peças continuam em preparação.'
 			: 'Imagens de apresentação da coleção. A coleção ainda não está à venda.'}
 	</p>
+	{#if collection || department}
+		<ShopRecommendations {source} {commerceEnabled} {ariesOnly} />
+	{/if}
 </section>
 
 <dialog
@@ -357,9 +372,16 @@
 		margin: 0;
 		font: 500 clamp(2rem, 3.8vw, 3rem)/1.1 var(--atv-font-display);
 	}
+	.catalog-tools {
+		display: flex;
+		align-items: stretch;
+		gap: 0.75rem;
+		width: min(60%, 41rem);
+	}
 	.catalog-search {
 		display: flex;
-		width: min(48%, 32rem);
+		flex: 1;
+		min-width: 0;
 		background: #fff8e9;
 		border: 1px solid #9b9587;
 		border-radius: 4px;
@@ -373,7 +395,7 @@
 		padding: 0.85rem 1rem;
 		color: #183746;
 		font: inherit;
-		font-size: 0.9rem;
+		font-size: 1rem;
 	}
 	.catalog-search button {
 		width: 52px;
@@ -399,7 +421,7 @@
 		display: flex;
 		align-items: center;
 		min-height: 48px;
-		font-size: 0.83rem;
+		font-size: 0.95rem;
 		text-decoration: none;
 		border-bottom: 3px solid transparent;
 		padding-top: 3px;
@@ -846,7 +868,7 @@
 		.catalog-top .eyebrow {
 			display: none;
 		}
-		.catalog-search {
+		.catalog-tools {
 			width: 100%;
 		}
 		.shop-departments {
@@ -968,6 +990,16 @@
 		.shop-card,
 		.product-image img {
 			transition: none;
+		}
+	}
+	@media (max-width: 430px) {
+		.catalog-tools {
+			flex-direction: column-reverse;
+			align-items: stretch;
+			gap: 0.5rem;
+		}
+		.catalog-tools :global(.postal-shortcut) {
+			align-self: start;
 		}
 	}
 </style>

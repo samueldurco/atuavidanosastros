@@ -78,6 +78,15 @@ for (const width of [320, 390, 768, 1440]) {
 				await expectIllustratedArtwork(
 					page.locator('.public-product-card [data-product-artwork]').first()
 				);
+				if (width === 1440) {
+					const filter = page.getByRole('navigation', { name: 'Temas das leituras' });
+					const category = filter.getByRole('link', { name: 'Mapa astral', exact: true });
+					const icon = category.locator('img');
+					await expect(icon).toHaveAttribute('src', '/brand/explorar/icons/mapa-astral.svg');
+					await expect(icon).toHaveCSS('width', '46px');
+					await expect(category).toHaveCSS('font-size', '14px');
+					await expectIllustratedArtwork(category);
+				}
 			} else if (path === '/lancamentos') {
 				await expect(page.locator('[data-launch-product]')).toHaveCount(
 					launchProductDefinitions.length
@@ -178,6 +187,49 @@ for (const width of [320, 390, 768, 1440]) {
 		);
 	});
 }
+
+test('digital showcases use manual navigation and match the product delivery formats', async ({
+	page
+}, testInfo) => {
+	await page.setViewportSize({ width: 320, height: 900 });
+	await page.goto('/leituras');
+	const showroom = page.getByRole('region', { name: 'Conheça os formatos das leituras' });
+	const next = showroom.getByRole('button', { name: 'Próxima imagem' });
+	await expect(showroom.getByText('1 de 3')).toBeVisible();
+	await expect(showroom.getByText('Minha área · Demonstração')).toBeVisible();
+	const search = await page.getByRole('searchbox').boundingBox();
+	const presentation = await showroom.boundingBox();
+	expect(presentation!.y).toBeGreaterThan(search!.y + search!.height);
+	await expectWithinViewport(showroom);
+	await page.evaluate(() => scrollTo(0, 0));
+	await page.screenshot({ path: testInfo.outputPath('leituras-showcase-320.png') });
+	await expect(next).toBeEnabled();
+	await next.press('ArrowRight');
+	await expect(showroom.getByText('Cartas e posições do Tarot')).toBeVisible();
+	await expect(showroom.getByText('2 de 3')).toBeVisible();
+
+	await showroom.getByRole('group', { name: 'Cartas e posições do Tarot' }).evaluate((node) => {
+		const start = new Touch({ identifier: 1, target: node, clientX: 220, clientY: 120 });
+		const end = new Touch({ identifier: 1, target: node, clientX: 105, clientY: 130 });
+		node.dispatchEvent(new TouchEvent('touchstart', { touches: [start], bubbles: true }));
+		node.dispatchEvent(new TouchEvent('touchend', { changedTouches: [end], bubbles: true }));
+	});
+	await expect(showroom.getByText('Formato PDF previsto')).toBeVisible();
+	await next.press('Home');
+	await expect(showroom.getByText('Seu mapa na tela')).toBeVisible();
+
+	await page.goto('/produtos/mapa-astral-completo');
+	const withPdf = page.getByRole('region', { name: 'Galeria de Mapa Astral Completo' });
+	await expect(withPdf.getByText('Capa da leitura')).toBeVisible();
+	await withPdf.getByRole('button', { name: 'Imagem anterior' }).click();
+	await expect(withPdf.getByText('Demonstração do formato PDF')).toBeVisible();
+
+	await page.goto('/produtos/sol-lua-e-ascendente');
+	const webOnly = page.getByRole('region', { name: 'Galeria de Sol, Lua e Ascendente' });
+	await expect(webOnly.getByText('1 de 2')).toBeVisible();
+	await webOnly.getByRole('button', { name: 'Próxima imagem' }).click();
+	await expect(webOnly.getByText('Amostra da leitura na tela')).toBeVisible();
+});
 
 test('launch search keeps the selected product and restores the full collection', async ({
 	page

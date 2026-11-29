@@ -120,9 +120,13 @@ test('a chamada da Livraria cabe na home e na Loja em telas pequenas e grandes',
 		await page.setViewportSize({ width, height: 900 });
 		for (const path of ['/', '/loja']) {
 			await page.goto(path);
-			const announcement = page.getByRole('complementary', {
-				name: 'Livraria ATVNA em preparação'
-			});
+			const announcement =
+				path === '/'
+					? page.getByRole('article').filter({
+							has: page.getByRole('heading', { name: 'Livraria ATVNA', exact: true })
+						})
+					: page.getByRole('complementary', { name: 'Livraria ATVNA em preparação' });
+			await expect(announcement).toContainText(/em preparação/i);
 			await expect(announcement.getByRole('link', { name: 'Conhecer a Livraria' })).toHaveAttribute(
 				'href',
 				'/loja/livraria'

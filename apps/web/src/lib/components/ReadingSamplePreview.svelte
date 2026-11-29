@@ -5,7 +5,11 @@
 	import { mvpProductDesign } from '$lib/data/mvp-visual';
 	import { tarotArtwork } from '$lib/trials/tarot-artwork';
 
-	let { productId, expanded = false }: { productId: string; expanded?: boolean } = $props();
+	let {
+		productId,
+		expanded = false,
+		compact = false
+	}: { productId: string; expanded?: boolean; compact?: boolean } = $props();
 	const sample = $derived(readingSample(productId));
 	const palette = $derived(mvpProductDesign(productId));
 	const positions = $derived(sample ? sampleTarotPositions(sample) : []);
@@ -16,7 +20,8 @@
 	<div
 		class="preview {sample.layout}"
 		class:expanded
-		data-reading-sample={productId}
+		class:compact-sample={compact}
+		data-reading-sample={compact ? undefined : productId}
 		style:--preview-field={sample.layout === 'editorial' ? palette?.tint : undefined}
 		style:--preview-ink={sample.layout === 'editorial' ? palette?.ink : undefined}
 	>
@@ -76,7 +81,7 @@
 						</div>{/each}
 				</dl>
 			{/if}
-			{#if sample.layout !== 'chart' || expanded}
+			{#if (sample.layout !== 'chart' || expanded) && (!compact || (!sample.cards && !sample.facts))}
 				<div class="sample-sections">
 					{#each expanded ? sample.sections : sample.sections.slice(0, 1) as chapter, i (chapter.title)}
 						{#if sample.layout !== 'chart' || i > 0}
@@ -113,6 +118,18 @@
 		padding: clamp(0.8rem, 2vw, 1.65rem);
 		background: var(--preview-field);
 		color: #173e4a;
+	}
+	.compact-sample {
+		min-height: var(--digital-scene-height, 22rem);
+	}
+	.compact-sample .context {
+		display: none;
+	}
+	.compact-sample .reader {
+		max-width: 24rem;
+	}
+	.compact-sample .tarot-board.three img {
+		width: min(100%, 4.5rem);
 	}
 	.tarot {
 		--preview-field: #ebd9b8;

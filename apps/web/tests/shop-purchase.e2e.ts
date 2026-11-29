@@ -172,11 +172,20 @@ test('Ecobag usa a cotação nacional com endereço mesmo em CEP com frete fixo 
 		id: variantId,
 		price: { amount: priceBrl.toFixed(2), currencyCode: 'BRL' }
 	};
-	await page.route('**/api/shop/product/*', (route) =>
-		route.fulfill({
-			json: { ok: true, product: { ...product, handle: slug, variants: [variant] } }
-		})
-	);
+	let inventory: 'available' | 'unknown' | 'sold-out' = 'available';
+	await page.route('**/api/shop/product/' + slug, (route) => {
+		if (inventory === 'unknown') return route.fulfill({ status: 503, json: { ok: false } });
+		return route.fulfill({
+			json: {
+				ok: true,
+				product: {
+					...product,
+					handle: slug,
+					variants: [{ ...variant, availableForSale: inventory === 'available' }]
+				}
+			}
+		});
+	});
 	let quotes = 0;
 	let cartCalls = 0;
 	await page.route('**/api/shop/cart', (route) => {
@@ -184,12 +193,17 @@ test('Ecobag usa a cotação nacional com endereço mesmo em CEP com frete fixo 
 		return route.abort();
 	});
 	await page.route('**/api/shop/delivery/quote', (route) => {
-		quotes++;
-		expect(route.request().postDataJSON()).toEqual({
+		const request = route.request().postDataJSON();
+		const { postalCode } = request;
+		expect(request).toEqual({
 			variantId,
 			quantity: 1,
-			postalCode: '35160001'
+			postalCode: expect.stringMatching(/^(35160001|36960000)$/)
 		});
+		if (postalCode === '36960000') {
+			return route.fulfill({ status: 422, json: { ok: false } });
+		}
+		quotes++;
 		if (quotes === 1) return route.fulfill({ status: 503, json: { ok: false } });
 		const checkoutReady = quotes >= 3;
 		return route.fulfill({
@@ -222,9 +236,14 @@ test('Ecobag usa a cotação nacional com endereço mesmo em CEP com frete fixo 
 	await page.route('https://checkout.example.test/**', (route) =>
 		route.fulfill({ body: 'Pagamento de teste' })
 	);
+	await page.goto('/loja');
+	await page.getByRole('button', { name: 'Informe seu CEP' }).click();
+	const postalDialog = page.getByRole('dialog', { name: 'CEP de entrega' });
+	await postalDialog.getByLabel('Digite seu CEP').fill('35160001');
+	await postalDialog.getByRole('button', { name: 'Salvar CEP' }).click();
 	await page.goto('/loja/peca/' + slug);
 	const purchase = page.getByRole('region', { name: 'Disponibilidade e compra' });
-	await purchase.getByLabel('CEP de entrega').fill('35160-001');
+	await expect(purchase.getByLabel('CEP de entrega')).toHaveValue('35160-001');
 	const calculate = purchase.getByRole('button', { name: 'Calcular frete' });
 	await calculate.click();
 	await expect(purchase.getByRole('status')).toContainText('Não foi possível calcular');
@@ -239,6 +258,11 @@ test('Ecobag usa a cotação nacional com endereço mesmo em CEP com frete fixo 
 	await expect(buy).toBeEnabled();
 	await expect(purchase.getByRole('textbox', { name: /nome|rua|e-mail/i })).toHaveCount(0);
 	await purchase.getByLabel('CEP de entrega').fill('36960-000');
+	await expect(buy).toHaveCount(0);
+	await calculate.click();
+	await expect(purchase.getByRole('status')).toContainText(
+		'A transportadora não confirmou uma entrega para esta peça e CEP.'
+	);
 	await expect(buy).toHaveCount(0);
 	await purchase.getByLabel('CEP de entrega').fill('35160-001');
 	await calculate.click();
@@ -280,6 +304,37 @@ test('Ecobag usa a cotação nacional com endereço mesmo em CEP com frete fixo 
 	await page.goto('/loja/checkout/' + slug + '/' + nonce);
 	await expect(page.getByRole('link', { name: 'Recalcular frete' })).toBeVisible();
 	await expect(page.getByRole('form', { name: 'Endereço para pagamento' })).toHaveCount(0);
+
+	const recent = page.getByRole('region', { name: 'Vistos recentemente' });
+	const ecobagPath = '/loja/peca/' + slug;
+	const recentLink = recent.getByRole('link', { name: /Ecobag.*[ÁA]ries/i });
+	for (const path of ['/loja', '/']) {
+		await page.goto(path);
+		await expect(recentLink).toHaveAttribute('href', ecobagPath);
+	}
+	inventory = 'unknown';
+	await page.reload();
+	await expect(recentLink).toHaveAttribute('href', ecobagPath);
+	inventory = 'sold-out';
+	await page.goto('/loja');
+	await expect
+		.poll(() =>
+			page.evaluate(
+				(path) => localStorage.getItem('atvna:recent-views')?.includes(path) ?? false,
+				ecobagPath
+			)
+		)
+		.toBe(false);
+	await expect(recentLink).toHaveCount(0);
+	inventory = 'available';
+	await page.goto(ecobagPath);
+	await expect(purchase.getByLabel('CEP de entrega')).toBeVisible();
+	await page.goto('/loja');
+	await expect(recentLink).toHaveAttribute('href', ecobagPath);
+	await recent.getByRole('button', { name: 'Limpar histórico' }).click();
+	await expect(recent).toHaveCount(0);
+	await page.goto('/loja');
+	await expect(recent).toHaveCount(0);
 });
 
 test('A abertura do MVP mantém as outras peças em vitrine e apresenta as condições nacionais', async ({

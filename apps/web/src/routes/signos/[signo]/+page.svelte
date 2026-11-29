@@ -7,7 +7,7 @@
 </script>
 
 {#if data.profile}
-	<EditorialArticle document={data.profile.document} related={data.profile.related} />
+	<EditorialArticle document={data.profile.document} related={data.profile.related} trackVisit />
 {/if}
 
 <div class="explore-surface">

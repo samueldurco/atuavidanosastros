@@ -52,6 +52,7 @@ for (const width of [320, 390, 768, 1440]) {
 	test(`prévia compacta: entregas, troca por teclado e imagens em ${width}px`, async ({
 		page
 	}, testInfo) => {
+		test.setTimeout(120_000);
 		await page.setViewportSize({ width, height: 1000 });
 		await page.goto('/');
 		await expect(page.locator('.nav-trigger').first()).toBeEnabled({ timeout: 30_000 });

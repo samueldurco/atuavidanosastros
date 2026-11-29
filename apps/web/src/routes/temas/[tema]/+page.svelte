@@ -32,12 +32,11 @@
 							>Temas</a
 						><span aria-hidden="true"> / </span><span aria-current="page">{data.topic.label}</span>
 					</nav>
-					<p class="eyebrow">Explore este tema</p>
 					<h1>{data.topic.label}</h1>
 					<p class="lead">{data.topic.description}</p>
 					<div class="entry-actions">
 						<a class="button primary" href="#por-onde-comecar">Por onde começar?</a>
-						<a class="text-link" href="#leituras">Conhecer as leituras digitais</a>
+						{#if data.articles.length}<a class="text-link" href="#guias">Ver guias do tema</a>{/if}
 					</div>
 				</div>
 				<div class="universe-hero-emblem" aria-hidden="true">
@@ -112,23 +111,7 @@
 				{/each}
 			</div>
 		</section>
-		<section class="universe-readings section" id="leituras" aria-labelledby="readings-title">
-			<div class="wrap">
-				<p class="eyebrow">Escolha o que faz sentido para você</p>
-				<h2 id="readings-title">Leituras digitais de {data.topic.label}</h2>
-				<p class="section-intro">
-					Compare o foco de cada leitura e os dados necessários. Cada página informa o conteúdo e a
-					disponibilidade.
-				</p>
-				<div class="grid grid-3 reading-options">
-					{#each data.products as product (product.id)}<MvpProductCard {product} showInput />{/each}
-				</div>
-				<a class="back-link" href="/leituras"
-					>Ver o catálogo de leituras digitais <span aria-hidden="true">→</span></a
-				>
-			</div>
-		</section>
-		<section class="universe-editorial-band" aria-labelledby="articles-title">
+		<section class="universe-editorial-band" id="guias" aria-labelledby="articles-title">
 			<div class="wrap universe-editorial-inner">
 				<div>
 					{#if theme === 'sonhos'}<img
@@ -139,8 +122,7 @@
 							height="210"
 							loading="lazy"
 						/>{/if}
-					<p class="eyebrow">Entenda o assunto</p>
-					<h2 id="articles-title">Para continuar a leitura</h2>
+					<h2 id="articles-title">Guias da Revista</h2>
 					{#if data.articles.length}<div class="article-grid">
 							{#each data.articles as article (article.id)}<article>
 									<h3><a href={article.path}>{article.title}</a></h3>
@@ -162,6 +144,21 @@
 						>{data.topic.editorial} <span aria-hidden="true">→</span></a
 					>
 				</div>
+			</div>
+		</section>
+		<section class="universe-readings section" id="leituras" aria-labelledby="readings-title">
+			<div class="wrap">
+				<h2 id="readings-title">Leituras digitais de {data.topic.label}</h2>
+				<p class="section-intro">
+					Compare o foco de cada leitura e os dados necessários. Cada página informa o conteúdo e a
+					disponibilidade.
+				</p>
+				<div class="grid grid-3 reading-options">
+					{#each data.products as product (product.id)}<MvpProductCard {product} showInput />{/each}
+				</div>
+				<a class="back-link" href="/leituras"
+					>Ver o catálogo de leituras digitais <span aria-hidden="true">→</span></a
+				>
 			</div>
 		</section>
 	</div>
@@ -198,6 +195,10 @@
 	}
 	.topic-entry {
 		padding-block: clamp(2rem, 5vw, 4.5rem) 0;
+	}
+	.topic-entry,
+	.universe-editorial-band,
+	.universe-readings {
 		scroll-margin-top: 5rem;
 	}
 	.topic-entry h2,

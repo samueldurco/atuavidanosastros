@@ -94,7 +94,7 @@ describe('externally signed finite editorial release', () => {
 	});
 	it('features three admitted articles from different interests without excluding the first article', async () => {
 		const admitted = (await publishedEditorial()).filter((item) => item.kind !== 'horoscope');
-		const home = await homeLoad({} as never);
+		const home = await homeLoad({ parent: async () => ({ user: null }), locals: {} } as never);
 		if (!home) throw new Error('Home metadata was not returned');
 		expect(home.articles).toHaveLength(3);
 		expect(home.articles).toContainEqual(admitted[0]);

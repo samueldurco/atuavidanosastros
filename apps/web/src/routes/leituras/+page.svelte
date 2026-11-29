@@ -7,6 +7,18 @@
 	import { mvpArt, mvpThemes } from '$lib/data/mvp-visual';
 	import CatalogProductCard from '$lib/components/home/CatalogProductCard.svelte';
 	import DigitalStoreNav from '$lib/components/DigitalStoreNav.svelte';
+	import DigitalStoreShowcase from '$lib/components/DigitalStoreShowcase.svelte';
+	import RecentlyViewed from '$lib/components/RecentlyViewed.svelte';
+
+	const themeIcons: Record<string, string> = {
+		'meu-ceu': 'mapa-astral',
+		ciclos: 'previsoes',
+		amor: 'amor',
+		proposito: 'carreira',
+		tarot: 'tarot',
+		sonhos: 'sonhos'
+	};
+	const featuredIds = ['birth-chart', 'date-reading', 'tarot-situation-challenge-advice'];
 	let { data } = $props();
 	let filtersOpen = $state(false);
 	const filterUrl = $derived(page.shallow?.url ?? page.url);
@@ -51,6 +63,14 @@
 		if (order === 'testes')
 			result.sort((a, b) => Number(isLaunchProductId(b.id)) - Number(isLaunchProductId(a.id)));
 		return result;
+	});
+	const suggested = $derived.by(() => {
+		const scoped = selected
+			? allProducts.filter((item) => item.theme === selected)
+			: featuredIds.flatMap((id) => allProducts.filter((item) => item.id === id));
+		return scoped
+			.filter((item) => item.state !== 'PAUSED' && !data.ownedDigitalIds.includes(item.id))
+			.slice(0, 3);
 	});
 	const hasFilters = $derived(Boolean(query || selected || availability));
 	function filterHref(key: string, value: string) {
@@ -122,19 +142,11 @@
 				</form>
 				<p class="hero-note">{allProducts.length} leituras · 6 temas · Amostras para conhecer</p>
 			</div>
-			<div class="hero-art" aria-hidden="true">
-				<img
-					src="/brand/mvp/assets/catalogo/livro-celeste-v1.webp"
-					width="480"
-					height="320"
-					alt=""
-					fetchpriority="high"
-				/><span>Astrologia, Tarot e sonhos.<br />Um olhar mais perto de você.</span>
-			</div>
+			<div class="hero-art"><DigitalStoreShowcase /></div>
 		</section>
 		<nav class="departments" aria-label="Temas das leituras">
 			<a href={filterHref('tema', '')} aria-current={!selected ? 'page' : undefined}
-				><span class="all-mark" aria-hidden="true">✦</span><span
+				><svg class="all-mark" viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="/brand/navigation/icons.svg#leituras-avulsas" /></svg><span
 					>Todos os temas<small>{allProducts.length} leituras</small></span
 				></a
 			>
@@ -146,10 +158,10 @@
 					style:--department-ink={mvpThemes[group.slug as keyof typeof mvpThemes].ink}
 				>
 					<img
-						src={mvpArt(mvpThemes[group.slug as keyof typeof mvpThemes].art)}
+						src={`/brand/explorar/icons/${themeIcons[group.slug]}.svg`}
 						alt=""
-						width="42"
-						height="42"
+						width="46"
+						height="46"
 						loading="lazy"
 					/>
 					<span>{group.title}<small>{group.products.length} leituras</small></span>
@@ -227,7 +239,7 @@
 					<div class="sample-help">
 						<span aria-hidden="true">✦</span>
 						<h4>Quer ver como é?</h4>
-						<p>Cada produto tem uma amostra com dados fictícios para você conhecer o conteúdo.</p>
+						<p>Abra a amostra de uma leitura para conhecer seu conteúdo. Na ficha, veja a disponibilidade e os formatos de entrega.</p>
 					</div>
 					<button
 						class="apply-filters"
@@ -274,6 +286,18 @@
 				</div>
 			</div>
 		</section>
+		{#if suggested.length}
+			<section class="curated" aria-labelledby="digital-curated">
+				<h2 id="digital-curated">{selected ? 'Leituras em destaque neste tema' : 'Leituras em destaque'}</h2>
+				<div class="catalog-grid">
+					{#each suggested as product (product.id)}
+						<CatalogProductCard compact {product} universe={product.universeTitle}
+							trialAccess={Boolean(data.trialAccess)} />
+					{/each}
+				</div>
+			</section>
+		{/if}
+		<RecentlyViewed scopes={['digital']} />
 		<section class="subscription-banner" aria-labelledby="subscription-title">
 			<img src={mvpArt('fases-lunares')} width="190" height="110" alt="" loading="lazy" />
 			<div>
@@ -282,6 +306,11 @@
 				<p>Conheça os planos do ATV+ e o que cada assinatura reúne.</p>
 			</div>
 			<a class="store-button" href="/atv-mais">Conhecer o ATV+ <span aria-hidden="true">↗</span></a>
+		</section>
+		<section class="delivery-service" aria-labelledby="digital-service-title">
+			<h2 id="digital-service-title">Acesse suas leituras salvas</h2>
+			<p>Os resultados que você salvar na Biblioteca ficam disponíveis na Minha área. A ficha de cada leitura informa seus formatos de entrega.</p>
+			<a href="/dashboard">Abrir Minha área <span aria-hidden="true">↗</span></a>
 		</section>
 	</div>
 </div>
@@ -293,14 +322,14 @@
 		padding: 24px 0 72px;
 	}
 	.store-wrap {
-		width: min(1320px, calc(100% - 64px));
+		width: min(1550px, calc(100% - 64px));
 		margin-inline: auto;
 	}
 	.breadcrumb {
 		display: flex;
 		gap: 10px;
 		font:
-			400 11px/1.5 'Onest',
+			400 14px/1.5 'Onest',
 			Arial,
 			sans-serif;
 		margin-bottom: 20px;
@@ -312,7 +341,7 @@
 	.eyebrow {
 		margin: 0;
 		font:
-			600 9px/1.5 'Onest',
+			600 11px/1.5 'Onest',
 			Arial,
 			sans-serif;
 		text-transform: uppercase;
@@ -321,7 +350,7 @@
 	.store-hero {
 		position: relative;
 		display: grid;
-		grid-template-columns: 1.5fr 1fr;
+		grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
 		align-items: center;
 		gap: 30px;
 		padding: 22px 30px;
@@ -341,6 +370,7 @@
 	.hero-copy,
 	.hero-art {
 		position: relative;
+		min-width: 0;
 	}
 	h1 {
 		font:
@@ -353,7 +383,7 @@
 	}
 	.hero-description {
 		font:
-			400 13px/1.75 'Onest',
+			400 16px/1.7 'Onest',
 			Arial,
 			sans-serif;
 		max-width: 500px;
@@ -380,7 +410,7 @@
 		border-radius: 0;
 		color: #183746;
 		font:
-			400 12px 'Onest',
+			400 16px 'Onest',
 			Arial,
 			sans-serif;
 		padding: 0;
@@ -401,7 +431,7 @@
 		color: #fff8e9;
 		background: #183746;
 		font:
-			500 11px 'Onest',
+			500 14px 'Onest',
 			Arial,
 			sans-serif;
 		cursor: pointer;
@@ -411,27 +441,10 @@
 	}
 	.hero-note {
 		font:
-			400 9px/1.5 'Onest',
+			400 12px/1.5 'Onest',
 			Arial,
 			sans-serif;
 		margin: 10px 0 0;
-	}
-	.hero-art {
-		text-align: center;
-	}
-	.hero-art img {
-		width: min(100%, 350px);
-		height: auto;
-		margin: auto;
-		display: block;
-	}
-	.hero-art span {
-		display: block;
-		font:
-			italic 400 16px/1.2 'Newsreader',
-			Georgia,
-			serif;
-		margin-top: 4px;
 	}
 	.departments {
 		display: grid;
@@ -450,7 +463,7 @@
 		border-right: 1px solid #c7bfac;
 		border-bottom: 3px solid transparent;
 		font:
-			500 11px/1.45 'Onest',
+			500 14px/1.4 'Onest',
 			Arial,
 			sans-serif;
 		min-width: 0;
@@ -468,26 +481,38 @@
 	.departments img {
 		object-fit: contain;
 		flex-shrink: 0;
-		width: 38px;
-		height: 42px;
-		mix-blend-mode: multiply;
+		width: 46px;
+		height: 46px;
 	}
 	.departments small {
 		display: block;
 		color: #596365;
-		font-size: 9px;
+		font-size: 12px;
 		margin-top: 4px;
 		font-weight: 400;
 	}
 	.all-mark {
-		font:
-			400 32px 'Newsreader',
-			Georgia,
-			serif;
-		width: 38px;
-		text-align: center;
 		flex-shrink: 0;
 	}
+	.curated, .delivery-service {
+		margin-block: clamp(2rem, 5vw, 4rem);
+	}
+	.curated .catalog-grid {
+		margin-top: 1rem;
+	}
+	.delivery-service {
+		border-top: 1px solid #b8beb1;
+		padding-top: 1.25rem;
+		font: 400 1rem/1.6 Onest, Arial, sans-serif;
+	}
+	.delivery-service p {
+		max-width: 45rem;
+	}
+	.delivery-service a {
+		color: inherit;
+		font-weight: 600;
+	}
+
 	.catalog {
 		scroll-margin-top: 105px;
 	}
@@ -508,7 +533,7 @@
 	}
 	.result-count {
 		font:
-			400 11px/1.5 'Onest',
+			400 14px/1.5 'Onest',
 			Arial,
 			sans-serif;
 		color: #596365;
@@ -522,7 +547,7 @@
 	}
 	.order-label {
 		font:
-			400 10px/1.5 'Onest',
+			400 13px/1.5 'Onest',
 			Arial,
 			sans-serif;
 		color: #596365;
@@ -537,7 +562,7 @@
 		color: #183746;
 		background: #fff8e9;
 		font:
-			400 11px 'Onest',
+			400 14px 'Onest',
 			Arial,
 			sans-serif;
 		max-width: 100%;
@@ -583,7 +608,7 @@
 	.filter-section h4,
 	.filter-section legend {
 		font:
-			600 10px/1.5 'Onest',
+			600 13px/1.5 'Onest',
 			Arial,
 			sans-serif;
 		margin: 0 0 12px;
@@ -601,7 +626,7 @@
 		padding: 10px 8px;
 		min-height: 44px;
 		font:
-			400 11px/1.5 'Onest',
+			400 14px/1.5 'Onest',
 			Arial,
 			sans-serif;
 		color: inherit;
@@ -609,7 +634,7 @@
 	}
 	.filter-section nav a span:last-child {
 		color: #596365;
-		font-size: 10px;
+		font-size: 12px;
 	}
 	.filter-section nav a[aria-current='page'] {
 		background: #d5d9c680;
@@ -622,7 +647,7 @@
 		gap: 9px;
 		min-height: 44px;
 		font:
-			400 11px/1.5 'Onest',
+			400 14px/1.5 'Onest',
 			Arial,
 			sans-serif;
 		cursor: pointer;
@@ -651,7 +676,7 @@
 	}
 	.sample-help p {
 		font:
-			400 11px/1.7 'Onest',
+			400 14px/1.6 'Onest',
 			Arial,
 			sans-serif;
 		margin: 0;
@@ -682,7 +707,7 @@
 		padding: 8px 12px;
 		min-height: 44px;
 		font:
-			400 10px/1.4 'Onest',
+			400 13px/1.4 'Onest',
 			Arial,
 			sans-serif;
 		cursor: pointer;
@@ -725,7 +750,7 @@
 		min-height: 46px;
 		text-decoration: none;
 		font:
-			500 11px/1.5 'Onest',
+			500 14px/1.5 'Onest',
 			Arial,
 			sans-serif;
 	}
@@ -814,8 +839,8 @@
 			width: calc(100% - 36px);
 		}
 		.store-hero {
-			grid-template-columns: 1fr 190px;
-			gap: 10px;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
+			gap: 16px;
 			padding: 24px;
 		}
 		h1 {
@@ -823,9 +848,6 @@
 		}
 		.hero-description {
 			font-size: 12px;
-		}
-		.hero-art span {
-			font-size: 14px;
 		}
 		.catalog-layout {
 			grid-template-columns: minmax(0, 1fr);
@@ -851,7 +873,7 @@
 			color: #183746;
 			background: #fff8e9;
 			font:
-				500 11px 'Onest',
+				500 14px 'Onest',
 				Arial,
 				sans-serif;
 			cursor: pointer;
@@ -885,38 +907,21 @@
 			width: calc(100% - 28px);
 		}
 		.breadcrumb {
-			font-size: 10px;
+			font-size: 12px;
 			margin-bottom: 10px;
 		}
 		.store-hero {
-			display: block;
+			grid-template-columns: minmax(0, 1fr);
 			padding: 16px;
-		}
-		.hero-copy {
-			z-index: 1;
 		}
 		h1 {
 			font-size: 32px;
-			max-width: calc(100% - 60px);
 			margin: 8px 0 10px;
 		}
 		.hero-description {
 			max-width: 100%;
 			font-size: 12px;
 			margin-bottom: 14px;
-		}
-		.hero-art {
-			position: absolute;
-			top: 12px;
-			right: 10px;
-			width: 70px;
-		}
-		.hero-art img {
-			width: 100%;
-			margin: 0;
-		}
-		.hero-art span {
-			display: none;
 		}
 		.catalog-search {
 			padding-left: 10px;
@@ -933,7 +938,7 @@
 			display: none;
 		}
 		.hero-note {
-			font-size: 10px;
+			font-size: 12px;
 		}
 		.departments {
 			margin: 12px 0 18px;
@@ -990,6 +995,9 @@
 		}
 	}
 	@media (max-width: 389px) {
+		.catalog-search input::placeholder {
+			font-size: 14px;
+		}
 		.catalog-grid {
 			grid-template-columns: minmax(0, 1fr);
 		}

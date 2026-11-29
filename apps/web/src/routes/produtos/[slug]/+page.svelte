@@ -6,6 +6,13 @@
 	import { productDeliveryPresentation } from '$lib/data/product-delivery-presentation';
 	import DigitalProductArtwork from '$lib/components/DigitalProductArtwork.svelte';
 	import FreeReadingDownload from '$lib/components/FreeReadingDownload.svelte';
+	import DigitalMediaGallery from '$lib/components/DigitalMediaGallery.svelte';
+	import DigitalPdfPreview from '$lib/components/DigitalPdfPreview.svelte';
+	import ReadingSamplePreview from '$lib/components/ReadingSamplePreview.svelte';
+	import RecentlyViewed from '$lib/components/RecentlyViewed.svelte';
+	import { customerOffers } from '$lib/data/product-copy';
+	import { readingSample } from '$lib/data/reading-samples';
+	import { trackRecentView } from '$lib/recent-views';
 	import { page } from '$app/state';
 	import { mvpProductDesign, mvpTheme, mvpThemes } from '$lib/data/mvp-visual';
 	let { data } = $props();
@@ -115,7 +122,29 @@
 	const presentation = $derived(
 		productDeliveryPresentation[data.product.id as keyof typeof productDeliveryPresentation]
 	);
+	const purchased = $derived(data.ownedDigitalIds.includes(data.product.id));
+	const plannedFormats = $derived(data.product.state !== 'ACTIVE' && !purchased);
+	const sample = $derived(readingSample(data.product.id));
+	const similar = $derived(customerOffers.filter((product) =>
+		product.universe === data.product.universe && product.id !== data.product.id &&
+		product.state !== 'PAUSED' && !data.ownedDigitalIds.includes(product.id)
+	).slice(0, 3));
+	$effect(() => {
+		trackRecentView('digital', data.product.href);
+	});
 </script>
+
+{#snippet cover()}
+	<DigitalProductArtwork productId={data.product.id} large />
+{/snippet}
+
+{#snippet webSample()}
+	<div class="cover-sample"><ReadingSamplePreview productId={data.product.id} compact /></div>
+{/snippet}
+
+{#snippet pdfSample()}
+	<DigitalPdfPreview productId={data.product.id} planned={plannedFormats} />
+{/snippet}
 
 <div class="mvp-public">
 	<div
@@ -141,14 +170,21 @@
 					<div class="product-offer-actions">
 						<a
 							class="button product-primary"
-							href={data.launch ? `/testar-lancamentos/${data.product.id}` : '#disponibilidade'}
-							>{data.launch ? 'Testar gratuitamente' : 'Ver disponibilidade'}
+							href={purchased ? '/dashboard#minhas-leituras' : data.launch ? `/testar-lancamentos/${data.product.id}` : '#disponibilidade'}
+							>{purchased ? 'Abrir Minha área' : data.launch ? 'Testar gratuitamente' : 'Ver disponibilidade'}
 							<span aria-hidden="true">↗</span></a
 						><a class="text-link" href="#amostra">Ver uma amostra</a>
 					</div>
 				</div>
-				<div class="product-offer-art">
-					<DigitalProductArtwork productId={data.product.id} large />
+				<div class="product-offer-art" class:has-sample={Boolean(sample)}>
+					{#key data.product.id}
+						<DigitalMediaGallery label={`Galeria de ${data.product.name}`} slides={[
+							{ title: 'Capa da leitura', content: cover },
+							...(sample ? [{ title: 'Amostra da leitura na tela', content: webSample }] : []),
+							...(sample && data.product.delivery.includes('pdf')
+								? [{ title: 'Demonstração do formato PDF', content: pdfSample }] : [])
+						]} />
+					{/key}
 				</div>
 			</div>
 		</section>
@@ -170,18 +206,20 @@
 			<div class="delivery-heading">
 				<p class="eyebrow">O que você recebe</p>
 				<h2 id="delivery-heading">
-					{data.launch ? 'Sua leitura, por dentro da tela' : 'Conheça os formatos previstos'}
+					{plannedFormats && !data.launch
+						? 'Conheça os formatos previstos'
+						: 'Sua leitura, por dentro da tela'}
 				</h2>
 				<p>
-					{data.launch
-						? 'Veja uma representação da leitura digital, com um trecho da demonstração deste produto.'
-						: 'Uma prévia visual de como o conteúdo pode chegar até você. Este produto ainda está em preparação.'}
+					{plannedFormats && !data.launch
+						? 'Veja uma prévia dos formatos planejados para esta leitura.'
+						: 'Veja os formatos desta leitura com trechos da demonstração.'}
 				</p>
 			</div>
 			<ProductDeliveryFormats
 				productId={data.product.id}
 				formats={data.product.delivery}
-				planned={data.product.state !== 'ACTIVE'}
+				planned={plannedFormats}
 			/>
 		</section>
 		<div class="wrap section product-offer-details" id="conteudo">
@@ -190,6 +228,12 @@
 					<p class="eyebrow">O conteúdo</p>
 					<h2>O que a leitura aborda</h2>
 					<p>{data.details.scope}</p>
+					{#if data.learningGuide}
+						<p>
+							Leia na Revista ATVNA
+							<a href={data.learningGuide.path}>{data.learningGuide.title}</a>
+						</p>
+					{/if}
 				</section>
 				<section>
 					<p class="eyebrow">Para começar</p>
@@ -226,7 +270,11 @@
 				id="disponibilidade"
 				aria-label="Disponibilidade e acesso"
 			>
-				{#if data.launch}
+				{#if purchased}
+					<h2>Esta leitura está na sua conta</h2>
+					<p>Abra suas leituras salvas ou veja as leituras que você já adquiriu.</p>
+					<Button href="/dashboard#minhas-leituras">Abrir Minha área</Button>
+				{:else if data.launch}
 					<h2>Teste gratuito disponível</h2>
 					<p>
 						{data.trialAccess
@@ -257,23 +305,76 @@
 						</p>
 					</div>
 				{/if}
-				<CheckoutAssurance provider="hotmart" pending />
-				<FreeReadingDownload productId={data.product.id} />
-				{#if freeEntry && !page.url.searchParams.has('ferramenta')}<div class="free-entry">
-						<h3>Comece gratuitamente</h3>
-						<p>Conheça um resultado relacionado a esta leitura antes de criar sua conta.</p>
-						<Button href={freeEntry.href}>{freeEntry.label}</Button>
-					</div>{/if}
+				{#if !purchased}
+					<CheckoutAssurance provider="hotmart" pending />
+					<FreeReadingDownload productId={data.product.id} />
+					{#if freeEntry && !page.url.searchParams.has('ferramenta')}
+						<div class="free-entry">
+							<h3>Comece gratuitamente</h3>
+							<p>Conheça um resultado relacionado a esta leitura antes de criar sua conta.</p>
+							<Button href={freeEntry.href}>{freeEntry.label}</Button>
+						</div>
+					{/if}
+				{/if}
 				<p class="back">
 					<a href="/biblioteca">Ver minhas leituras</a> ·
 					<a href="/metodo">Como fazemos as leituras</a>
 				</p>
 			</aside>
 		</div>
+		{#if similar.length}
+			<section class="wrap section related-readings" aria-labelledby="related-readings-title">
+				<h2 id="related-readings-title">Outras leituras sobre o tema</h2>
+				<ul>
+					{#each similar as offer (offer.id)}
+						<li><a href={offer.href}>{offer.name}</a><p>{offer.summary}</p></li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+		<div class="wrap"><RecentlyViewed scopes={['digital']} /></div>
 	</div>
 </div>
 
 <style>
+	.product-offer-art.has-sample {
+		--digital-scene-height: clamp(18rem, 28vw, 26rem);
+		place-items: stretch;
+		background: transparent;
+	}
+	.has-sample :global(.gallery .product-art),
+	.has-sample :global(.gallery .pa-canvas) {
+		min-height: var(--digital-scene-height);
+	}
+	.cover-sample {
+		display: grid;
+		place-items: center;
+		min-height: var(--digital-scene-height);
+		background: var(--product-tint);
+		padding: clamp(.75rem, 2vw, 1.4rem);
+	}
+	.cover-sample :global(.compact-sample) {
+		width: min(100%, 32rem);
+	}
+	.related-readings ul {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+		list-style: none;
+		padding: 0;
+		gap: 1rem;
+	}
+	.related-readings li {
+		border-top: 1px solid #a7a396;
+		padding: 1rem 0;
+	}
+	.related-readings a {
+		display: inline-block;
+		padding-block: .35rem;
+		font: 500 1.3rem/1.3 Newsreader, Georgia, serif;
+	}
+	.related-readings p {
+		margin: .4rem 0 0;
+	}
 	.product-section-nav {
 		display: flex;
 		flex-wrap: wrap;

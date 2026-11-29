@@ -18,6 +18,11 @@
 				]
 			: [])
 	]);
+	const activeHref = $derived(
+		primary.findLast(
+			({ href }) => page.url.pathname === href || page.url.pathname.startsWith(`${href}/`)
+		)?.href
+	);
 </script>
 
 <div class="member-shell mvp-private" data-mvp-private="shell" data-stitch="SH-02">
@@ -31,21 +36,18 @@
 			<a href="/bussola-de-carreira">Bússola de Carreira</a><a
 				class="chip"
 				href={page.data.user ? '/dashboard' : '/entrar'}
-				>{page.data.user ? 'Minha conta' : 'Entrar'}</a
+				>{page.data.user ? 'Minha área' : 'Entre ou cadastre-se'}</a
 			>
 			{#if page.data.user}<SignOutButton />{/if}
 		</div>
 	</header>
 	<div class="member-layout">
 		<aside class="sidebar">
-			<p class="eyebrow">Minha conta</p>
+			<p class="eyebrow">Minha área</p>
 			<nav aria-label="Área pessoal">
 				{#each primary as item (item.href)}<a
 						href={item.href}
-						aria-current={page.url.pathname === item.href ||
-						page.url.pathname.startsWith(`${item.href}/`)
-							? 'page'
-							: undefined}>{item.label}</a
+						aria-current={activeHref === item.href ? 'page' : undefined}>{item.label}</a
 					>{/each}
 			</nav>
 			<div class="universe-menu">
@@ -62,8 +64,7 @@
 			<nav class="compact-nav" aria-label="Área pessoal no celular">
 				{#each primary as item (item.href)}<a
 						href={item.href}
-						aria-current={page.url.pathname.startsWith(item.href) ? 'page' : undefined}
-						>{item.label}</a
+						aria-current={activeHref === item.href ? 'page' : undefined}>{item.label}</a
 					>{/each}<button
 					class="chip"
 					aria-expanded={expanded}
@@ -112,7 +113,7 @@
 		display: flex;
 		align-items: center;
 		gap: 1.5rem;
-		font-size: 0.85rem;
+		font-size: 0.95rem;
 	}
 	a {
 		text-decoration: none;
@@ -142,7 +143,7 @@
 		display: flex;
 		align-items: center;
 		padding: 0.65rem 0.85rem;
-		font-size: 0.875rem;
+		font-size: 0.95rem;
 		color: var(--atv-text-secondary);
 		border-radius: var(--atv-radius-sm);
 	}
@@ -189,6 +190,9 @@
 		min-height: 44px;
 		display: inline-flex;
 		align-items: center;
+	}
+	.compact-nav button {
+		min-height: 44px;
 	}
 	.compact-nav,
 	.compact-universes {
