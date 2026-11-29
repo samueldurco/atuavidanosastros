@@ -98,7 +98,8 @@ test('menu e rodapé distinguem os catálogos e a assinatura', async ({ page }, 
 	});
 	const footer = page.locator('footer');
 	await expect(footer.locator('a[href="/leituras"]')).toHaveText('Produtos digitais');
-	await expect(footer.locator('a[href="/loja"]')).toHaveText('Produtos físicos');
+	await expect(footer.locator('a[href="/loja"]')).toHaveText('Loja dos Signos');
+	await expect(footer.locator('a[href="/loja/livraria"]')).toHaveText('Livraria ATVNA');
 	await expect(footer.locator('a[href="/atv-mais"]')).toHaveText('ATV+ · Assinatura');
 	await footer.screenshot({ path: testInfo.outputPath('rodape-catalogos.png') });
 });
@@ -188,13 +189,20 @@ test('home, universos, produto e ATV+ mantêm o contexto de cada oferta', async 
 		'href',
 		'/atv-mais'
 	);
-	await expect(page.locator('#loja a[href="/loja"]')).toContainText('Explorar a Loja dos Signos');
+	const shopDestinations = page.locator('#loja .home-destinations');
+	await expect(
+		shopDestinations.getByRole('link', { name: 'Explorar a Loja dos Signos', exact: true })
+	).toHaveAttribute('href', '/loja');
+	await expect(
+		shopDestinations.getByRole('link', { name: 'Conhecer a Livraria', exact: true })
+	).toHaveAttribute('href', '/loja/livraria');
 	await catalogs.scrollIntoViewIfNeeded();
 	await page.screenshot({ path: testInfo.outputPath('home-catalogos.png') });
 	await catalogs.getByRole('link', { name: 'Ver todas as leituras' }).click();
 	await expect(page).toHaveTitle(/Leituras digitais/);
-	await expect(page.locator('.public-product-card')).toHaveCount(30);
-	await page.locator('.public-product-card h3 a').first().click();
+	const readingCards = page.locator('#catalogo .public-product-card');
+	await expect(readingCards).toHaveCount(30);
+	await readingCards.locator('h3 a').first().click();
 	await expect(page.locator('main')).toContainText('Leitura digital · produto avulso');
 	await page.getByRole('link', { name: 'Catálogo de leituras digitais', exact: true }).click();
 	await expect(page).toHaveURL(/\/leituras$/);
