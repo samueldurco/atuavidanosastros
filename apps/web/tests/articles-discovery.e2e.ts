@@ -30,10 +30,15 @@ for (const width of [390, 1440]) {
 		await page.screenshot({ path: testInfo.outputPath(`revista-${width}.png`), fullPage: true });
 
 		for (const item of interestNavigation) {
-			await page
+			const topic = page
 				.locator('#guias-e-artigos')
-				.getByRole('link', { name: item.label, exact: true })
-				.click();
+				.locator('.topic')
+				.filter({ has: page.getByRole('heading', { name: item.label, exact: true }) });
+			await expect(topic.getByRole('link', { name: item.label, exact: true })).toHaveAttribute(
+				'href',
+				item.href
+			);
+			await topic.getByRole('link', { name: 'Ver artigos do tema', exact: true }).click();
 			await expect(page).toHaveURL(new RegExp(`/revista\\?tema=${item.id}#acervo$`));
 			await expect(
 				page.getByRole('heading', { level: 2, name: item.label, exact: true })
@@ -52,6 +57,7 @@ for (const width of [390, 1440]) {
 			).toHaveAttribute('href', '/revista');
 			await expect(page.getByRole('region', { name: 'Boletim ATVNA' })).toBeVisible();
 			await breadcrumb.getByRole('link', { name: item.label, exact: true }).click();
+			await expect(page).toHaveURL(new RegExp(`/revista\\?tema=${item.id}$`));
 			await page.getByRole('link', { name: 'Voltar à capa' }).click();
 			await expect(page).toHaveURL(/\/revista$/);
 		}
@@ -109,6 +115,58 @@ test('os destinos do acervo ficam acessíveis no HTML das páginas', async ({ re
 		url = next?.split('#')[0];
 	}
 	for (const path of Object.values(expectedTopicPaths).flat()) expect(seen).toContain(path);
+});
+
+test('os seis universos apresentam arte própria, ferramentas e guias rastreáveis', async ({
+	request
+}) => {
+	const heroImages = new Set<string>();
+	for (const topic of interestNavigation) {
+		const response = await request.get(topic.href, { maxRedirects: 0 });
+		expect(response.status(), topic.href).toBe(200);
+		const html = await response.text();
+		await response.dispose();
+		expect(html).toContain(`rel="canonical" href="https://atuavidanosastros.com.br${topic.href}"`);
+		const hero = html.match(/href="(\/brand\/mvp\/assets\/universos\/fundo-[a-z-]+\.webp)"/)?.[1];
+		expect(hero, topic.href).toBeDefined();
+		heroImages.add(hero!);
+		const toolPosition = html.indexOf('id="free-tools-title"');
+		const guidePosition = html.indexOf('id="guias"');
+		const offerPosition = html.indexOf('id="leituras"');
+		expect(toolPosition).toBeGreaterThan(0);
+		expect(guidePosition).toBeGreaterThan(toolPosition);
+		expect(offerPosition).toBeGreaterThan(guidePosition);
+		expect(html.slice(toolPosition, guidePosition)).toContain(`href="${topic.toolHref}"`);
+		expect(html.slice(guidePosition, offerPosition)).toContain(`href="/revista?tema=${topic.id}"`);
+	}
+	expect(heroImages.size).toBe(interestNavigation.length);
+});
+
+test('as leituras com guia aprovado têm links editoriais de ida e volta', async ({ request }) => {
+	const pairs = [
+		['/produtos/mapa-astral-completo', '/mapa-astral'],
+		['/produtos/sol-lua-e-ascendente', '/noticias/2026/10/sol-lua-ascendente'],
+		['/produtos/analise-astral-do-casal', '/noticias/2026/10/sinastria-e-combinacao-de-signos'],
+		[
+			'/produtos/mapa-astral-dinheiro-carreira',
+			'/noticias/2026/10/meio-do-ceu-e-reflexao-de-carreira'
+		],
+		['/produtos/tarot-3-cartas', '/noticias/2026/10/perguntas-para-o-tarot'],
+		['/produtos/diario-sonhos-30-dias', '/noticias/2026/10/diario-de-sonhos']
+	];
+	for (const [offer, guide] of pairs) {
+		const directions = [
+			[offer, guide],
+			[guide, offer]
+		];
+		for (const [source, destination] of directions) {
+			const response = await request.get(source, { maxRedirects: 0 });
+			expect(response.status(), source).toBe(200);
+			const html = await response.text();
+			await response.dispose();
+			expect(html, source).toContain(`href="${destination}"`);
+		}
+	}
 });
 
 test('o boletim grava somente inscrições com consentimento e tolera cadastro repetido', async ({

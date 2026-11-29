@@ -8,8 +8,22 @@
 
 <footer class="site-footer" data-stitch="SH-01">
 	<div class="container footer-main">
-		<div class="footer-brand">
-			<BrandLogo compact />
+		<div class="footer-identity">
+			<div class="footer-brand">
+				<BrandLogo compact />
+			</div>
+			<nav class="footer-social" aria-label="ATVNA nas redes">
+				{#each publicChannels as channel (channel.id)}
+					<a
+						href={channel.href}
+						rel="me noopener noreferrer"
+						aria-label={`ATVNA no ${channel.name}`}
+						title={channel.name}
+					>
+						<SocialIcon name={channel.id} />
+					</a>
+				{/each}
+			</nav>
 		</div>
 		<nav class="footer-links" aria-label="Informações e atendimento">
 			<a href="/explorar">Explorar</a>
@@ -18,7 +32,9 @@
 			<a href="/horoscopo">Horóscopo</a>
 			<a href="/ferramentas">Ferramentas grátis</a>
 			<a href="/leituras">Produtos digitais</a>
-			<a href="/loja">Produtos físicos</a>
+			<a href="/loja">Loja dos Signos</a>
+			<a href="/loja/livraria">Livraria ATVNA</a>
+			<a href="/revista">Revista</a>
 			<a href="/atv-mais">ATV+ · Assinatura</a>
 			<a href="/metodo">Nosso método</a>
 			<a href="/fale-conosco">Fale conosco</a>
@@ -41,28 +57,13 @@
 			>
 		</nav>
 	</div>
-	<div class="container footer-bottom">
-		<p>A Tua Vida nos Astros</p>
-		<nav class="footer-social" aria-label="ATVNA nas redes">
-			{#each publicChannels as channel (channel.id)}
-				<a
-					href={channel.href}
-					rel="me noopener noreferrer"
-					aria-label={`ATVNA no ${channel.name}`}
-					title={channel.name}
-				>
-					<SocialIcon name={channel.id} />
-				</a>
-			{/each}
-		</nav>
-	</div>
 </footer>
 
 <style>
 	:global(.mvp-experience) .site-footer {
 		background: #103344;
 		color: #f4e9d2;
-		padding: 28px 0 16px;
+		padding: 36px 0 24px;
 		--atv-border: #e4d3b536;
 		--atv-text-primary: #f4e9d2;
 		--atv-surface-card: #1c4658;
@@ -72,11 +73,15 @@
 		color: inherit;
 	}
 	.footer-main {
+		padding-block: 0 14px;
+	}
+	.footer-identity {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 20px 36px;
-		padding-block: 0 18px;
+		gap: 6px 24px;
+		margin-bottom: 6px;
 	}
 	.footer-brand {
 		flex: 0 0 auto;
@@ -102,17 +107,14 @@
 		align-items: center;
 		gap: 2px 20px;
 	}
-	.site-footer .footer-links {
-		justify-content: flex-end;
-	}
 	.site-footer .footer-links a,
 	.site-footer .footer-legal a,
 	.site-footer .footer-legal button {
-		min-height: 28px;
+		min-height: 44px;
 		padding: 2px 0;
 		display: inline-flex;
 		align-items: center;
-		font-size: 12px;
+		font-size: 14px;
 		line-height: 1.5;
 	}
 	.footer-details {
@@ -125,7 +127,7 @@
 	}
 	.site-footer .footer-legal a,
 	.site-footer .footer-legal button {
-		font-size: 11px;
+		font-size: 13px;
 	}
 	.site-footer .footer-legal button {
 		padding: 0;
@@ -147,8 +149,8 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 32px;
-		min-height: 32px;
+		width: 44px;
+		min-height: 44px;
 		padding: 0;
 		color: #c8c5b9;
 		border-radius: 2px;
@@ -168,58 +170,57 @@
 		outline: 2px solid #f4e9d2;
 		outline-offset: 3px;
 	}
-	.footer-bottom {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 8px 24px;
-		margin: 0 auto;
-		padding-block: 0;
-		border: 0;
-		font-size: 10px;
-		color: #c8c5b9;
-	}
-	.footer-bottom p {
-		margin: 0;
-	}
 	a:hover,
 	button:hover {
 		text-decoration: underline;
 	}
 	@media (max-width: 900px) {
+		:global(.mvp-experience) .site-footer {
+			padding-block: 20px 16px;
+		}
 		.footer-main {
-			align-items: flex-start;
-			flex-direction: column;
-			gap: 14px;
+			padding-bottom: 6px;
 		}
-		.site-footer .footer-links {
-			justify-content: flex-start;
+		.site-footer .footer-links,
+		.site-footer .footer-legal {
+			width: 100%;
+			display: grid;
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+			align-items: stretch;
+			gap: 0 12px;
 		}
-		.footer-bottom {
-			flex-wrap: wrap;
+		.footer-details {
+			padding-block: 4px;
+		}
+		.site-footer .footer-legal {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
 		}
 	}
 	@media (max-width: 480px) {
 		:global(.mvp-experience) .site-footer {
 			padding-block: 24px 18px;
 		}
-		.site-footer .footer-links {
-			gap: 2px 16px;
-		}
+		.site-footer .footer-links,
 		.site-footer .footer-legal {
-			gap: 0 16px;
+			width: 100%;
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			align-items: stretch;
+			gap: 2px 8px;
 		}
-		.footer-bottom {
-			align-items: flex-start;
-			flex-direction: column;
-			gap: 8px;
+		.site-footer .footer-links a,
+		.site-footer .footer-legal a,
+		.site-footer .footer-legal button {
+			min-height: 36px;
+			line-height: 1.3;
 		}
 		.site-footer .footer-social {
+			width: 100%;
 			gap: 2px;
 		}
 		.site-footer .footer-social a {
-			width: 28px;
-			min-height: 28px;
+			width: auto;
+			flex: 1 0 28px;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

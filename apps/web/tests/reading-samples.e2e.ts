@@ -7,11 +7,10 @@ test('every illustrated cover keeps its matching public sample and offer state',
 }) => {
 	await page.goto('/leituras');
 	await page.getByRole('button', { name: 'Recusar opcionais', exact: true }).click();
-	await expect(page.locator('#catalogo [data-product-artwork]')).toHaveCount(customerOffers.length);
+	const cards = page.locator('#catalogo article.public-product-card');
+	await expect(cards.locator('[data-product-artwork]')).toHaveCount(customerOffers.length);
 	for (const product of customerOffers) {
-		const card = page
-			.locator('.public-product-card')
-			.filter({ has: page.locator(`[data-product-artwork="${product.id}"]`) });
+		const card = cards.filter({ has: page.locator(`[data-product-artwork="${product.id}"]`) });
 		await expect(card.locator('.folio-engraving svg.pa-canvas')).toHaveCount(1);
 		await expect(card.getByRole('link', { name: 'Ver uma amostra' })).toHaveAttribute(
 			'href',
@@ -21,11 +20,7 @@ test('every illustrated cover keeps its matching public sample and offer state',
 			isLaunchProductId(product.id) ? 'Teste gratuito disponível' : 'Em preparação'
 		);
 	}
-	await page
-		.locator('.public-product-card')
-		.first()
-		.getByRole('link', { name: 'Ver uma amostra' })
-		.click();
+	await cards.first().getByRole('link', { name: 'Ver uma amostra' }).click();
 	await expect(page).toHaveURL(/#amostra$/);
 	await expect(page.locator('#amostra')).toBeInViewport();
 });
@@ -35,7 +30,7 @@ for (const width of [320, 768, 1440]) {
 		await page.setViewportSize({ width, height: 1000 });
 		await page.goto('/leituras');
 		await page.getByRole('button', { name: 'Recusar opcionais', exact: true }).click();
-		const cards = page.locator('.public-product-card');
+		const cards = page.locator('#catalogo article.public-product-card');
 		await expect(cards).toHaveCount(customerOffers.length);
 		await page.evaluate(() => document.fonts.ready);
 		expect(

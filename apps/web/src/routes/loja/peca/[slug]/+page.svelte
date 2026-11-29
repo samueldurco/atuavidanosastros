@@ -2,7 +2,11 @@
 	import { onMount } from 'svelte';
 	import ShopPolicyLinks from '$lib/components/ShopPolicyLinks.svelte';
 	import ShopPurchase from '$lib/components/ShopPurchase.svelte';
-	let { data } = $props();
+	import ShopRecommendations from '$lib/components/ShopRecommendations.svelte';
+	import { getShopCollection } from '$lib/data/shop-collections';
+	import { signNames } from '$lib/data/site';
+	import type { PageProps } from './$types';
+	let { data }: PageProps = $props();
 	let interactive = $state(false);
 	onMount(() => {
 		interactive = true;
@@ -11,6 +15,36 @@
 	let imageIndex = $state(0);
 	const color = $derived(data.piece.colors[colorIndex] ?? data.piece.colors[0]);
 	const image = $derived(color.images[imageIndex] ?? color.images[0]);
+	const collection = $derived(
+		getShopCollection(
+			data.piece.pairId
+				? 'casal'
+				: (Object.entries(signNames).find(([, name]) => name === data.piece.sign)?.[0] ?? '')
+		)
+	);
+	let touch: { x: number; y: number } | undefined;
+	function stepImage(delta: number) {
+		imageIndex = (imageIndex + delta + color.images.length) % color.images.length;
+	}
+	function showAdjacentImage(event: KeyboardEvent) {
+		if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+		event.preventDefault();
+		stepImage(event.key === 'ArrowRight' ? 1 : -1);
+	}
+	function startSwipe(event: TouchEvent) {
+		const firstTouch = event.touches[0];
+		touch =
+			event.touches.length === 1 ? { x: firstTouch.clientX, y: firstTouch.clientY } : undefined;
+	}
+	function finishSwipe(event: TouchEvent) {
+		const start = touch;
+		touch = undefined;
+		const lastTouch = event.changedTouches[0];
+		if (!start || !lastTouch || color.images.length < 2) return;
+		const dx = lastTouch.clientX - start.x;
+		const dy = lastTouch.clientY - start.y;
+		if (Math.abs(dx) > 42 && Math.abs(dx) > 1.5 * Math.abs(dy)) stepImage(dx < 0 ? 1 : -1);
+	}
 	$effect(() => {
 		void data.piece.slug;
 		colorIndex = 0;
@@ -33,7 +67,13 @@
 	</nav>
 	<div class="piece-layout">
 		<section class="gallery" aria-label={`Imagens de ${data.piece.title}`}>
-			<div class="main-image">
+			<div
+				class="main-image"
+				role="group"
+				ontouchstart={startSwipe}
+				ontouchend={finishSwipe}
+				ontouchcancel={() => (touch = undefined)}
+			>
 				<img
 					src={image.src}
 					alt={image.alt}
@@ -43,12 +83,30 @@
 				/>
 			</div>
 			{#if color.images.length > 1}
+				<div class="gallery-controls" role="group" aria-label="Navegar pelas imagens">
+					<button
+						type="button"
+						disabled={!interactive}
+						aria-label="Imagem anterior"
+						onkeydown={showAdjacentImage}
+						onclick={() => stepImage(-1)}>←</button
+					>
+					<span aria-live="polite">Imagem {imageIndex + 1} de {color.images.length}</span>
+					<button
+						type="button"
+						disabled={!interactive}
+						aria-label="Próxima imagem"
+						onkeydown={showAdjacentImage}
+						onclick={() => stepImage(1)}>→</button
+					>
+				</div>
 				<div class="thumbnails" role="group" aria-label="Escolher vista da peça">
 					{#each color.images as photo, index (photo.src)}
 						<button
 							type="button"
 							disabled={!interactive}
 							aria-pressed={imageIndex === index}
+							onkeydown={showAdjacentImage}
 							onclick={() => (imageIndex = index)}
 							><img src={photo.src} alt="" width="120" height="120" /><span>{photo.label}</span
 							></button
@@ -141,11 +199,17 @@
 				</table>
 			{/if}
 			<ShopPolicyLinks />
-			<a class="button secondary" href="/loja"
-				>Explorar a coleção <span aria-hidden="true">↗</span></a
+			<a class="button secondary" href={collection?.href ?? '/loja'}
+				>{collection ? `Ver coleção ${collection.name}` : 'Explorar a Loja dos Signos'}
+				<span aria-hidden="true">↗</span></a
 			>
 		</section>
 	</div>
+	<ShopRecommendations
+		piece={data.piece}
+		commerceEnabled={data.shopCommerceEnabled}
+		ariesOnly={data.ariesOnly}
+	/>
 </div>
 
 <style>
@@ -192,6 +256,7 @@
 	.main-image {
 		background: #fff;
 		border: 1px solid var(--atv-border);
+		touch-action: pan-y pinch-zoom;
 	}
 	.main-image img {
 		display: block;
@@ -204,6 +269,23 @@
 		display: flex;
 		gap: 0.75rem;
 		margin-top: 0.75rem;
+	}
+	.gallery-controls {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.5rem;
+		margin-top: 0.75rem;
+	}
+	.gallery-controls button {
+		min-width: 44px;
+		min-height: 44px;
+		border: 1px solid var(--atv-border);
+		background: #fff8e9;
+		color: inherit;
+		cursor: pointer;
+		font: inherit;
+		font-size: 1.25rem;
 	}
 	.thumbnails button {
 		flex: 0 1 112px;

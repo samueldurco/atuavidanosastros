@@ -51,6 +51,43 @@ export const editorialTopicPaths: Record<string, readonly string[]> = {
 	sonhos: ['/noticias/2026/10/diario-de-sonhos']
 };
 
+export const guideJourneys: Record<
+	string,
+	{ tool?: string; offer?: string; offerGuide?: true; connectedGuides?: readonly string[] }
+> = {
+	'/mapa-astral': {
+		tool: 'mapa-astral',
+		offer: 'birth-chart',
+		offerGuide: true,
+		connectedGuides: ['/noticias/2026/10/meio-do-ceu-e-reflexao-de-carreira']
+	},
+	'/ascendente': { tool: 'ascendente', offer: 'three-pillars' },
+	'/noticias/2026/10/sol-lua-ascendente': {
+		tool: 'mapa-astral',
+		offer: 'three-pillars',
+		offerGuide: true
+	},
+	'/noticias/2026/10/horario-nascimento-mapa-astral': { tool: 'ascendente' },
+	'/mercurio-retrogrado': { offer: 'personal-calendar' },
+	'/noticias/2026/10/sinastria-e-combinacao-de-signos': { offer: 'synastry', offerGuide: true },
+	'/noticias/2026/10/meio-do-ceu-e-reflexao-de-carreira': {
+		offer: 'purpose-career',
+		offerGuide: true,
+		connectedGuides: ['/mapa-astral']
+	},
+	'/noticias/2026/10/perguntas-para-o-tarot': {
+		offer: 'tarot-situation-challenge-advice',
+		offerGuide: true
+	},
+	'/noticias/2026/10/diario-de-sonhos': { offer: 'dream-atlas', offerGuide: true }
+};
+
+export function guidePathForOffer(offerId: string) {
+	return Object.entries(guideJourneys).find(
+		([, guide]) => guide.offerGuide && guide.offer === offerId
+	)?.[0];
+}
+
 export const topicIntroductions: Record<PublicTopicId, { heading: string; text: string }> = {
 	'meu-ceu': {
 		heading: 'Como ler meu mapa astral?',

@@ -46,6 +46,8 @@ export const load: PageServerLoad = ({ url, setHeaders }) => {
 		continuity,
 		preview: name === 'preview',
 		natal: states[name],
+		ownedDigitalIds:
+			name !== 'preview' && url.searchParams.get('owned') === '1' ? ['birth-chart'] : [],
 		libraryError: url.searchParams.get('library') === 'error',
 		items:
 			url.searchParams.get('library') === 'saved'
@@ -57,5 +59,5 @@ export const load: PageServerLoad = ({ url, setHeaders }) => {
 						}
 					]
 				: []
-	} satisfies DashboardData;
+	} satisfies DashboardData & { ownedDigitalIds: string[] };
 };

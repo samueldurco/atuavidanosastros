@@ -4,5 +4,6 @@
 	let { data } = $props();
 </script>
 
-{#if data.trialLibrary}<TrialLibrary library={data.trialLibrary} />{/if}
-<LibraryCollection {data} />
+<LibraryCollection {data}>
+	{#if data.trialLibrary}<TrialLibrary library={data.trialLibrary} />{/if}
+</LibraryCollection>

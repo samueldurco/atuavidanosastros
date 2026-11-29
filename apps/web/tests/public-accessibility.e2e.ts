@@ -69,7 +69,7 @@ test('menu público aberto por teclado no celular', async ({ page }, testInfo) =
 });
 
 for (const width of [320, 1440]) {
-	test(`home integra ferramentas, seis temas, revista, loja e assinatura em ${width}px`, async ({
+	test(`home integra ferramentas, seis temas, revista, lojas e assinatura em ${width}px`, async ({
 		page
 	}, testInfo) => {
 		await page.setViewportSize({ width, height: 1000 });
@@ -79,10 +79,11 @@ for (const width of [320, 1440]) {
 		const main = page.getByRole('main');
 		for (const name of [
 			'Ferramentas grátis',
-			'Leituras para você. Um tema de cada vez.',
+			'Escolha como quer aprofundar',
 			'Um assunto. Um signo. Por onde começar?',
 			'Uma pausa para ler.',
-			'O seu universo, perto de você.'
+			'Loja dos Signos e Livraria',
+			'Em destaque'
 		]) {
 			await expect(main.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
 		}
@@ -113,6 +114,9 @@ for (const width of [320, 1440]) {
 		await expect(
 			page.locator('footer').getByRole('link', { name: 'Nosso método', exact: true })
 		).toHaveAttribute('href', '/metodo');
+		await expect(
+			main.locator('#loja').getByRole('link', { name: 'Conhecer a Livraria', exact: true })
+		).toHaveAttribute('href', '/loja/livraria');
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 			true
 		);
@@ -134,18 +138,16 @@ for (const width of [320, 1440]) {
 		await page.locator('.nav-trigger[aria-controls="nav-produtos"]').click();
 		await page.locator('#nav-produtos .nav-item[href="/leituras"]').click();
 		await expect(page).toHaveURL('/leituras');
+		const catalog = page.locator('#catalogo');
+		const cards = catalog.locator('.public-product-card');
 		expect(customerOffers).toHaveLength(30);
-		await expect(page.locator('.public-product-card')).toHaveCount(30);
-		await expect(
-			page.locator('.public-product-card').getByText('Em preparação', { exact: true })
-		).toHaveCount(19);
-		await expect(
-			page.locator('.public-product-card').getByText('Teste gratuito disponível', { exact: true })
-		).toHaveCount(11);
+		await expect(cards).toHaveCount(30);
+		await expect(cards.getByText('Em preparação', { exact: true })).toHaveCount(19);
+		await expect(cards.getByText('Teste gratuito disponível', { exact: true })).toHaveCount(11);
 		const launchOffers = customerOffers.filter((product) => isLaunchProductId(product.id));
 		expect(launchOffers).toHaveLength(11);
 		for (const product of launchOffers) {
-			const card = page.locator(`.public-product-card:has(h3 a[href="${product.href}"])`);
+			const card = catalog.locator(`.public-product-card:has(h3 a[href="${product.href}"])`);
 			await expect(card.locator('.badge')).toHaveText('Teste gratuito disponível');
 			await expect(
 				card.getByRole('link', { name: `Testar ${product.name} grátis` })
@@ -158,9 +160,9 @@ for (const width of [320, 1440]) {
 			topic.getByRole('link', { name: 'Amor e relacionamentos', exact: true })
 		).toHaveAttribute('aria-current', 'page');
 		const loveOffers = customerOffers.filter((product) => product.universe === 'amor-relacoes');
-		await expect(page.locator('.public-product-card')).toHaveCount(loveOffers.length);
+		await expect(cards).toHaveCount(loveOffers.length);
 		for (const product of loveOffers) {
-			await expect(page.locator(`.public-product-card h3 a[href="${product.href}"]`)).toBeVisible();
+			await expect(cards.locator(`h3 a[href="${product.href}"]`)).toBeVisible();
 		}
 		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
 			'href',

@@ -14,7 +14,7 @@
 		/><link rel="canonical" href={'https://atuavidanosastros.com.br/' + data.slug} />{/if}
 </svelte:head>
 {#if data.document}
-	<EditorialArticle document={data.document} related={data.related} />
+	<EditorialArticle document={data.document} related={data.related} trackVisit />
 {:else if data.page}
 	<div class="mvp-public">
 		<div class:themed={data.products.length > 0} class="theme-{theme}">

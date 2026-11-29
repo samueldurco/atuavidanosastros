@@ -4,4 +4,4 @@
 </script>
 
 <p role="note">QA local — dados sintéticos; nenhuma conta ou assinatura real.</p>
-<Dashboard {data} />
+<Dashboard {data} ownedDigitalIds={data.ownedDigitalIds} />

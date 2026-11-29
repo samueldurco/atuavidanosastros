@@ -1,6 +1,8 @@
 <script lang="ts">
 	import ShopNationalDelivery from './ShopNationalDelivery.svelte';
 	import CheckoutAssurance from './CheckoutAssurance.svelte';
+	import { trackRecentView } from '$lib/recent-views';
+	import { readShopPostalCode } from '$lib/shop-postal-code';
 	import type { ShopCatalogProduct } from '$lib/server/shop/shopify-storefront';
 	import {
 		isRetailMug,
@@ -60,7 +62,7 @@
 		product = null;
 		variantId = '';
 		quantity = 1;
-		postalCode = '';
+		postalCode = enabled ? readShopPostalCode() : '';
 		errorMessage = '';
 		submitting = false;
 		purchaseState = 'loading';
@@ -80,6 +82,7 @@
 				}
 				product = result;
 				purchaseState = 'ready';
+				trackRecentView('physical', `/loja/peca/${currentSlug}`);
 				if (result.variants.length === 1) variantId = result.variants[0].id;
 			})
 			.catch(() => {

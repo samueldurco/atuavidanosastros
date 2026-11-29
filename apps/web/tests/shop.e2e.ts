@@ -54,6 +54,49 @@ async function assertShowcaseOnly(page: Page) {
 	).toBe(false);
 }
 
+test('Atalho de CEP da loja valida, recupera e apaga o CEP da visita', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 850 });
+	await page.goto('/loja');
+	await page.getByRole('button', { name: 'Informe seu CEP' }).click();
+	const dialog = page.getByRole('dialog', { name: 'CEP de entrega' });
+	const input = dialog.getByRole('textbox', { name: 'Digite seu CEP' });
+	await input.fill('123');
+	await dialog.getByRole('button', { name: 'Salvar CEP' }).click();
+	await expect(dialog.getByRole('alert')).toHaveText('Digite os oito números do CEP.');
+	await input.fill('01001000');
+	await dialog.getByRole('button', { name: 'Salvar CEP' }).click();
+	await expect(dialog).toBeHidden();
+	await page.reload();
+	await page.getByRole('button', { name: 'CEP 01001-000' }).click();
+	await expect(input).toHaveValue('01001-000');
+	await dialog.getByRole('button', { name: 'Limpar CEP' }).click();
+	await expect(page.getByRole('button', { name: 'Informe seu CEP' })).toBeVisible();
+});
+
+test('Carrossel de coleções e galeria da peça funcionam por setas e teclado', async ({ page }) => {
+	await page.goto('/loja');
+	const collections = page.getByRole('region', { name: 'Coleções em destaque' });
+	await expect(collections.getByRole('link', { name: 'Ver Namorados e Sinastria' })).toBeVisible();
+	const nextCollection = collections.getByRole('button', { name: /próxim/i });
+	await nextCollection.click();
+	await expect(collections.getByRole('link', { name: 'Ver coleção de Peixes' })).toBeVisible();
+	const previousCollection = collections.getByRole('button', { name: /anterior/i });
+	await previousCollection.press('Enter');
+	await expect(collections.getByRole('link', { name: 'Ver Namorados e Sinastria' })).toBeVisible();
+
+	await page.goto('/loja/peca/cropped-aries');
+	const gallery = page.getByRole('region', { name: 'Imagens de Cropped Aries' });
+	const nextImage = gallery.getByRole('button', { name: 'Próxima imagem' });
+	await expect(gallery.getByText('Imagem 1 de 2')).toBeVisible();
+	await expect(nextImage).toBeEnabled();
+	await nextImage.press('ArrowRight');
+	await expect(gallery.getByText('Imagem 2 de 2')).toBeVisible();
+	await expect(gallery.getByRole('button', { name: 'No corpo' })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+});
+
 test('As 24 peças candidatas permanecem sem oferta pública quando as compras estão desligadas', async ({
 	page,
 	request

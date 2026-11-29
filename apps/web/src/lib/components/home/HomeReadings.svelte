@@ -5,7 +5,10 @@
 	import ProductCover from './ProductCover.svelte';
 	import ReadingPreview from './ReadingPreview.svelte';
 	import { productCovers } from './product-covers';
-	let { highlights = [] }: { highlights?: readonly HomeHighlight[] } = $props();
+	let {
+		highlights = [],
+		owned = []
+	}: { highlights?: readonly HomeHighlight[]; owned?: readonly string[] } = $props();
 	const previewIds = ['birth-chart', 'tarot-situation-challenge-advice', 'dream-reading'];
 	const status = (state: string) =>
 		state === 'ACTIVE'
@@ -33,7 +36,9 @@
 		]
 			.filter(
 				(product, index, all) =>
-					product && all.findIndex((item) => item?.id === product.id) === index
+					product &&
+					!owned.includes(product.id) &&
+					all.findIndex((item) => item?.id === product.id) === index
 			)
 			.slice(0, 3)
 	);

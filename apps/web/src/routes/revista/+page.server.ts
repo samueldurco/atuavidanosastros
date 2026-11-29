@@ -176,6 +176,7 @@ export const load: PageServerLoad = async ({ url }) => {
 						id: topic.id,
 						label: topic.label,
 						href: `/revista?tema=${topic.id}#acervo`,
+						universeHref: topic.href,
 						read: reads.find((entry) => !featured.some((item) => item.id === entry.id)) ?? reads[0]
 					}
 				];

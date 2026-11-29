@@ -239,7 +239,7 @@ for (const width of [320, 1440]) {
 		await page.goto('/leituras');
 		await page.evaluate(() => document.fonts.ready);
 		const products = productOffers;
-		const cards = page.locator('article.public-product-card');
+		const cards = page.locator('#catalogo article.public-product-card');
 		await expect(cards).toHaveCount(products.length);
 		for (const product of products) {
 			const card = cards.filter({
@@ -346,7 +346,7 @@ for (const theme of ['meu-ceu', 'ciclos', 'amor', 'proposito', 'tarot', 'sonhos'
 test('MVP: printing retains the complete catalog and private reading text', async ({ page }) => {
 	await page.goto('/leituras');
 	await page.emulateMedia({ media: 'print' });
-	const cards = page.locator('article.public-product-card');
+	const cards = page.locator('#catalogo article.public-product-card');
 	await expect(cards).toHaveCount(productOffers.length);
 	for (const card of await cards.all()) {
 		await expect(card).toBeVisible();

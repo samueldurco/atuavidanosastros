@@ -1,13 +1,17 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import RecentlyViewed from '$lib/components/RecentlyViewed.svelte';
 	import ShopCatalog from '$lib/components/ShopCatalog.svelte';
+	import ShopCollectionsCarousel from '$lib/components/ShopCollectionsCarousel.svelte';
 	import ShopPolicyLinks from '$lib/components/ShopPolicyLinks.svelte';
+	import ShopRecommendations from '$lib/components/ShopRecommendations.svelte';
 	import BookshopAnnouncement from '$lib/components/bookshop/BookshopAnnouncement.svelte';
 	import { getShopDepartment } from '$lib/data/shop-departments';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 	const department = $derived(getShopDepartment(page.url.searchParams.get('categoria')));
 	const showSignCollections = $derived(page.url.searchParams.get('ver') === 'colecoes');
+	const giftLanding = $derived(!department && !showSignCollections);
 </script>
 
 <svelte:head>
@@ -23,9 +27,15 @@
 	<ShopCatalog
 		{department}
 		{showSignCollections}
+		{giftLanding}
 		ariesOnly={data.ariesOnly}
 		commerceEnabled={data.shopCommerceEnabled}
 	/>
+	{#if giftLanding}
+		<ShopCollectionsCarousel />
+		<ShopRecommendations commerceEnabled={data.shopCommerceEnabled} ariesOnly={data.ariesOnly} />
+	{/if}
+	<RecentlyViewed scopes={['physical']} />
 	<p class="catalog-alternative">
 		Procura mapas astrais, previsões, Tarot ou interpretação de sonhos? <a href="/leituras"
 			>Ver o catálogo de leituras digitais</a

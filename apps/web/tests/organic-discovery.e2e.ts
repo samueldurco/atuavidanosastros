@@ -124,45 +124,46 @@ test('os dois perfis editoriais e duas edições do mesmo horóscopo têm títul
 	expect(titles.size).toBe(2);
 });
 
-test('a home conecta WebSite e Organization e o preload respeita a largura da tela', async ({
-	page
-}) => {
-	for (const [path, hero] of [
-		['/', 'home'],
-		['/temas/tarot', 'tarot']
-	]) {
-		expect((await page.goto(path))?.status(), path).toBe(200);
-		const href = `/brand/mvp/assets/universos/fundo-${hero}.webp`;
-		const preload = page.locator(`head link[rel="preload"][as="image"][href="${href}"]`);
-		await expect(preload).toHaveCount(1);
-		await expect(preload).toHaveAttribute('fetchpriority', 'high');
-		await expect(preload).toHaveAttribute('media', '(min-width: 681px)');
-		const section = page.locator(path === '/' ? '.approved-hero .hero-art' : '.universe-hero');
-		await expect(section).toHaveCSS('background-image', new RegExp('fundo-' + hero + '\\.webp'));
-		if (path === '/') {
-			const graph = (
-				await page.locator('head script[type="application/ld+json"]').allTextContents()
-			).flatMap((value) => JSON.parse(value)['@graph'] ?? []);
-			const website = graph.find((node) => node['@type'] === 'WebSite');
-			const organization = graph.find((node) => node['@type'] === 'Organization');
-			expect(website?.url).toBe(origin);
-			expect(organization?.['@id']).toBeTruthy();
-			expect(website.publisher['@id']).toBe(organization['@id']);
-		}
-	}
+test('a home conecta WebSite e Organization e prioriza sua imagem responsiva', async ({ page }) => {
+	expect((await page.goto('/'))?.status()).toBe(200);
+	const hero = page.locator('.approved-hero .hero-art img');
+	await expect(hero).toHaveAttribute('fetchpriority', 'high');
+	await expect(hero).toHaveAttribute(
+		'srcset',
+		/ceu-armilar-600\.webp 600w, .*ceu-armilar-1200\.webp 1200w/
+	);
+	const graph = (
+		await page.locator('head script[type="application/ld+json"]').allTextContents()
+	).flatMap((value) => JSON.parse(value)['@graph'] ?? []);
+	const website = graph.find((node) => node['@type'] === 'WebSite');
+	const organization = graph.find((node) => node['@type'] === 'Organization');
+	expect(website?.url).toBe(origin);
+	expect(organization?.['@id']).toBeTruthy();
+	expect(website.publisher['@id']).toBe(organization['@id']);
+
+	expect((await page.goto('/temas/tarot'))?.status()).toBe(200);
+	const preload = page.locator('head link[rel="preload"][as="image"][href$="/fundo-tarot.webp"]');
+	await expect(preload).toHaveCount(1);
+	await expect(preload).toHaveAttribute('fetchpriority', 'high');
+	await expect(preload).toHaveAttribute('media', '(min-width: 681px)');
+	await expect(page.locator('.universe-hero')).toHaveCSS('background-image', /fundo-tarot\.webp/);
 });
 
-for (const width of [390, 680, 681, 1440]) {
+for (const [width, homeAssetWidth, tarotInitiator] of [
+	[390, 600, 'css'],
+	[680, 1200, 'css'],
+	[681, 600, 'link'],
+	[1440, 1200, 'link']
+] as const) {
 	test(`as imagens da home e do Tarot são baixadas uma única vez em ${width}px`, async ({
 		page
 	}) => {
 		await page.setViewportSize({ width, height: 844 });
-		for (const [path, theme] of [
-			['/', 'home'],
-			['/temas/tarot', 'tarot']
-		]) {
-			await page.goto(path!);
-			const file = `/brand/mvp/assets/universos/fundo-${theme}.webp`;
+		for (const [path, file, initiator] of [
+			['/', `/brand/mvp/assets/ceu-armilar-${homeAssetWidth}.webp`, 'img'],
+			['/temas/tarot', '/brand/mvp/assets/universos/fundo-tarot.webp', tarotInitiator]
+		] as const) {
+			await page.goto(path);
 			await expect
 				.poll(() =>
 					page.evaluate(
@@ -173,7 +174,7 @@ for (const width of [390, 680, 681, 1440]) {
 						file
 					)
 				)
-				.toEqual([width <= 680 ? 'css' : 'link']);
+				.toEqual([initiator]);
 		}
 	});
 }

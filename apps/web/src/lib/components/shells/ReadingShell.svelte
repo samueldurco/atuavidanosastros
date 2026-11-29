@@ -23,13 +23,13 @@
 	data-shell="reading"
 >
 	{@render heading()}
-	<div class="reader-grid">
-		<nav aria-label="Índice do resultado" class="reader-index">
-			<p class="eyebrow">Nesta leitura</p>
-			<ol>
-				{#each contents as item (item.id)}<li><a href={`#${item.id}`}>{item.label}</a></li>{/each}
-			</ol>
-		</nav>
+	<div class="reader-grid" class:has-index={contents.length > 0}>
+		{#if contents.length}<nav aria-label="Índice do resultado" class="reader-index">
+				<p class="eyebrow">Nesta leitura</p>
+				<ol>
+					{#each contents as item (item.id)}<li><a href={`#${item.id}`}>{item.label}</a></li>{/each}
+				</ol>
+			</nav>{/if}
 		<div class="reader-content">{@render children()}</div>
 		{#if actions}<aside class="reader-actions" aria-label="Ações do resultado">
 				{@render actions()}
@@ -49,6 +49,9 @@
 		gap: clamp(1.5rem, 3vw, 3rem);
 		align-items: start;
 	}
+	.reader-shell:not(.atlas) .reader-grid:not(.has-index) {
+		grid-template-columns: minmax(0, 3fr) minmax(11rem, 1fr);
+	}
 	.reader-index,
 	.reader-actions {
 		position: sticky;
@@ -62,9 +65,12 @@
 		padding-left: 0.25rem;
 	}
 	.reader-index a {
-		display: block;
-		padding-block: 0.65rem;
-		font-size: 0.875rem;
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		padding-block: 0.4rem;
+		font-size: 1rem;
+		text-underline-offset: 0.2em;
 	}
 	.reader-content {
 		min-width: 0;
@@ -127,7 +133,8 @@
 		}
 	}
 	@media (max-width: 767px) {
-		.reader-grid {
+		.reader-grid,
+		.reader-shell:not(.atlas) .reader-grid:not(.has-index) {
 			grid-template-columns: 1fr;
 		}
 		.reader-actions {
